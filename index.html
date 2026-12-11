@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seguimiento comercial</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: el Tablero del Excel del reparto, pasado a la web: números puros, sin gráficos.
+   IDEA: una planilla ordenada con dos pestañas, Leads y Difusiones.
+   PICTURE: contadores arriba y una tabla de números que cambia entre vendedor, semana y día.
+   COLOUR and TYPE: fondo gris claro, tarjetas blancas, encabezados azules y fila de total celeste como el Excel; Inter.
+   LAYOUT: barra con pestañas, contadores, una tarjeta con la tabla elegida. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f6f9,#111418);--card:light-dark(#ffffff,#1b1f25);--ink:light-dark(#141a22,#eef1f5);
+  --mute:light-dark(#5f6b7a,#9aa5b3);--line:light-dark(#e4e8ee,#2b313a);
+  --azul:light-dark(#1f4e79,#2c5f8f);--celeste:light-dark(#ddebf7,#1d2a3a);--gris:light-dark(#f1f3f5,#252a31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar{max-width:1280px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;min-height:60px}
+.marca{font-weight:700;font-size:16px}
+.marca small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.tabs{display:flex;gap:4px;align-self:stretch}
+.tabs a{display:flex;align-items:center;padding:0 16px;color:var(--mute);text-decoration:none;font-weight:500;border-bottom:3px solid transparent;min-height:60px}
+.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--azul)}
+.der{margin-left:auto}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px}
+.seg button{font:inherit;font-size:14px;color:var(--mute);background:none;border:0;border-radius:6px;padding:6px 14px;min-height:36px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+main{max-width:1280px;margin:0 auto;padding:20px}
+.vista[hidden]{display:none}
+h1{font-size:22px;line-height:1.25;font-weight:600;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 16px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;text-align:center}
+.kpi span{display:block;background:var(--azul);color:#fff;font-size:12px;font-weight:600;padding:6px 8px;min-height:44px;display:flex;align-items:center;justify-content:center;line-height:1.3}
+.kpi b{display:block;font-size:clamp(22px,2.4vw,28px);font-weight:700;color:light-dark(#1f4e79,#9cc7f0);padding:10px 4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.cab{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cab h2{font-size:16px;font-weight:600;margin:0;color:light-dark(#1f4e79,#9cc7f0)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--azul);color:#fff;font-weight:600;font-size:13px;text-align:right;padding:8px 10px;white-space:nowrap;border:1px solid var(--azul)}
+td{padding:7px 10px;border:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td.tot,th.tot{font-weight:700}
+tr.total td{background:var(--celeste);font-weight:700}
+td.aus{background:var(--gris);color:var(--mute);font-style:italic;font-size:12px;text-align:center}
+td.txt{text-align:left;color:var(--mute)}
+.nota{color:var(--mute);font-size:12px;font-style:italic;margin:10px 0 0}
+.salir{font:inherit;font-size:14px;background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:6px 14px;min-height:36px;cursor:pointer}
+.der{display:flex;gap:12px;align-items:center}
+[hidden]{display:none!important}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login form{width:min(380px,100%);display:grid;gap:6px;padding:28px}
+.login label{font-size:13px;color:var(--mute);margin-top:8px}
+.login input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.login button{margin-top:16px;font:inherit;font-weight:600;background:var(--azul);color:#fff;border:0;border-radius:8px;min-height:44px;cursor:pointer}
+.login button:disabled{opacity:.6}
+.error{color:light-dark(#b3261e,#f2a8a3);font-size:14px;margin:6px 0 0;min-height:1.4em}
+.estado{text-align:center;color:var(--mute);padding:40px 20px}
+.fuente{color:var(--mute);font-size:12px;margin-top:14px}
+@media(max-width:980px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{gap:8px;padding:8px 16px 0}.der{margin-left:0;width:100%;padding-bottom:8px}
+  .tabs{order:3;width:100%}.tabs a{min-height:44px}table{font-size:13px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<header id="cab" hidden>
+ <div class="bar">
+  <div class="marca">Seguimiento comercial<small>Actualizado al <span id="upd"></span></small></div>
+  <nav class="tabs" aria-label="Secciones"><a href="#leads" id="t-leads">Leads</a><a href="#difusiones" id="t-difusiones">Difusiones</a></nav>
+  <div class="der"><div class="seg" role="group" aria-label="Mes" id="meses"></div><button class="salir" id="salir" type="button">Salir</button></div>
+ </div>
+</header>
+
+<div id="login" class="login" hidden>
+ <form class="card" id="flogin">
+  <h1>Seguimiento comercial</h1>
+  <p class="sub">Entrá con tu mail y contraseña.</p>
+  <label for="email">Mail</label><input id="email" type="email" autocomplete="username" required>
+  <label for="clave">Contraseña</label><input id="clave" type="password" autocomplete="current-password" required>
+  <button type="submit" id="entrar">Entrar</button>
+  <p class="error" id="lerror" role="alert"></p>
+ </form>
+</div>
+<p class="estado" id="estado">Cargando…</p>
+<main id="app" hidden>
+ <section class="vista" id="v-leads">
+  <h1 id="titulo"></h1>
+  <p class="sub">Leads asignados en los repartos del mes (nuevos, alertas reasignadas y clientes a su vendedor). Las alertas que se mantienen con su dueño no suman.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="card">
+   <div class="cab"><h2 id="ltit"></h2><div class="seg" role="group" aria-label="Detalle" id="lseg"></div></div>
+   <div class="scroll"><table id="ltabla"></table></div>
+   <p class="nota" id="lnota"></p>
+  </div>
+  <p class="fuente">Base gw al <span class="hoyt"></span> (asignaciones_raw y reparto). Los repartos se cuentan desde el 14/11/2026.</p>
+ </section>
+
+ <section class="vista" id="v-difusiones" hidden>
+  <h1 id="dtitulo"></h1>
+  <p class="sub">250 mensajes por base y por día, cada base desde su línea. Respuestas según el export de Kommo; las que siguen en Contacto inicial cuentan como sin respuesta.</p>
+  <div class="kpis" id="dkpis"></div>
+  <div class="card">
+   <div class="cab"><h2 id="dtit"></h2><div class="seg" role="group" aria-label="Detalle" id="dseg"></div></div>
+   <div class="scroll"><table id="dtabla"></table></div>
+   <p class="nota" id="dnota"></p>
+  </div>
+  <p class="fuente">Base gw al <span class="hoyt"></span> (campana y campana_contacto).</p>
+ </section>
+</main>
+
+<script>
+{
+let D,REP,DIF,ultimo,primero,mes;
+const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const DOW=["dom","lun","mar","mié","jue","vie","sáb"];
+const fmt=(n,d=0)=>n.toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(a,b)=>b?(100*a/b).toLocaleString("es-AR",{minimumFractionDigits:1,maximumFractionDigits:1})+"%":"0,0%";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fecha=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const dm=d=>String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dia=s=>{const d=fecha(s);return DOW[d.getDay()]+" "+dm(d)};
+const lunesDe=s=>{const d=fecha(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
+const tabla=(enc,filas,total)=>`<thead><tr>${enc.map((h,i)=>`<th class="${i===enc.length-1&&total!==false?"tot":""}">${esc(h)}</th>`).join("")}</tr></thead><tbody>${filas.join("")}</tbody>`;
+const celdas=(a,ultTot=true)=>a.map((x,i)=>i===0?`<td>${esc(x)}</td>`:`<td class="${ultTot&&i===a.length-1?"tot":""}">${typeof x==="number"?fmt(x):esc(x)}</td>`).join("");
+function segmento(el,ops,actual,cb){
+  el.innerHTML=ops.map(([k,t])=>`<button data-k="${k}" aria-pressed="${k===actual}">${t}</button>`).join("");
+  el.onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;cb(k)};
+}
+const guardar=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const leer=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
+
+
+/* ---------------- Leads (como la hoja Tablero del Excel) ---------------- */
+let lvista=leer("gw-lvista","vendedor");
+
+function tablero(){
+  const idx=D.dias.map((d,i)=>i).filter(i=>D.dias[i].startsWith(mes)),ult=idx.at(-1),hoy=D.dias[ult];
+  const lun=lunesDe(hoy),semIdx=D.dias.map((d,i)=>i).filter(i=>D.dias[i]>=lun&&i<=ult);
+  const repMes=REP.filter(([i])=>idx.includes(i)),diasRep=[...new Set(repMes.map(r=>r[0]))];
+  const presDia=i=>new Set(repMes.filter(r=>r[0]===i).flatMap(r=>r[1]));
+  const aus=(i,v)=>primero[v]>=0&&i>=primero[v]&&diasRep.includes(i)&&!presDia(i).has(v);
+  const vend=D.vs.map((v,k)=>({v,k,hoy:D.n[k][ult],sem:semIdx.reduce((a,i)=>a+D.n[k][i],0),mes:idx.reduce((a,i)=>a+D.n[k][i],0),
+    fechas:idx.filter(i=>aus(i,k)),reps:repMes.filter(([i,p])=>primero[k]>=0&&i>=primero[k]&&!p.includes(k)).length}))
+    .filter(x=>x.mes||x.fechas.length||primero[x.k]>=0&&primero[x.k]<=ult);
+  const total=vend.reduce((a,x)=>a+x.mes,0);
+  return{idx,ult,hoy,vend,total,diasRep,aus,
+    k:{hoy:vend.reduce((a,x)=>a+x.hoy,0),sem:vend.reduce((a,x)=>a+x.sem,0),mes:total,dias:diasRep.length,
+       prom:diasRep.length?total/diasRep.length:0,aus:vend.reduce((a,x)=>a+x.fechas.length,0)}};
+}
+
+function renderLeads(){
+  const t=tablero(),[y,m]=mes.split("-").map(Number),M=MESES[m-1];
+  document.getElementById("titulo").textContent=`Tablero de ${M} ${y} · del 01/${String(m).padStart(2,"0")} al ${dm(fecha(t.hoy))}/${y}`;
+  const esHoy=t.hoy===iso(new Date());
+  document.getElementById("kpis").innerHTML=[[esHoy?"Asignados hoy":`Último reparto (${dia(t.hoy)})`,fmt(t.k.hoy)],["Esta semana (desde el lunes)",fmt(t.k.sem)],
+    [`Total ${M} ${y}`,fmt(t.k.mes)],["Días con reparto",fmt(t.k.dias)],["Promedio por día",fmt(t.k.prom,1)],["Ausencias del mes (días)",fmt(t.k.aus)]]
+    .map(([s,b])=>`<div class="kpi"><span>${s}</span><b>${b}</b></div>`).join("");
+  segmento(document.getElementById("lseg"),[["vendedor","Por vendedor"],["semana","Por semana"],["dia","Por día"]],lvista,k=>{lvista=k;guardar("gw-lvista",k);renderLeads()});
+  const vs=t.vend,tit=document.getElementById("ltit"),tb=document.getElementById("ltabla"),nota=document.getElementById("lnota");
+  if(lvista==="vendedor"){
+    tit.textContent=`Por vendedor · ${M} ${y}`;
+    tb.innerHTML=tabla(["Vendedor",esHoy?"Hoy":dm(fecha(t.hoy)),"Esta semana","En el mes","% del mes","Días sin asignar por no venir","Repartos sin asignar","Fechas que no vino"],
+      vs.map(x=>`<tr><td>${esc(x.v)}</td><td>${fmt(x.hoy)}</td><td>${fmt(x.sem)}</td><td class="tot">${fmt(x.mes)}</td><td>${pct(x.mes,t.total)}</td>
+        <td class="tot">${fmt(x.fechas.length)}</td><td>${fmt(x.reps)}</td><td class="txt">${x.fechas.map(i=>dm(fecha(D.dias[i]))).join(", ")||"—"}</td></tr>`)
+      .concat(`<tr class="total"><td>Total</td><td>${fmt(t.k.hoy)}</td><td>${fmt(t.k.sem)}</td><td>${fmt(t.total)}</td><td>100,0%</td><td>${fmt(t.k.aus)}</td><td>${fmt(vs.reduce((a,x)=>a+x.reps,0))}</td><td></td></tr>`),false);
+    nota.textContent="Días sin asignar: días con reparto en que no estuvo en ninguno (se cuenta desde su primer reparto). Repartos sin asignar: cuenta cada reparto, mañana y tarde por separado.";
+  }else{
+    const finMes=new Date(y,m,0),iniMes=new Date(y,m-1,1);
+    const grupos=[];
+    if(lvista==="semana"){
+      for(const i of t.idx){const l=lunesDe(D.dias[i]);let g=grupos.find(g=>g.l===l);if(!g)grupos.push(g={l,ix:[]});g.ix.push(i)}
+      grupos.forEach(g=>{const a=fecha(g.l),b=fecha(g.l);b.setDate(b.getDate()+6);g.et=`${dm(a<iniMes?iniMes:a)} al ${dm(b>finMes?finMes:b)}`});
+    }else t.idx.slice().reverse().forEach(i=>grupos.push({et:dia(D.dias[i]),ix:[i],uno:i}));
+    const filas=grupos.map(g=>{let s=0;const cs=vs.map(x=>{
+        if(g.uno!==undefined&&t.aus(g.uno,x.k))return`<td class="aus">ausente</td>`;
+        if(g.uno!==undefined&&(primero[x.k]<0||g.uno<primero[x.k]))return`<td class="aus"></td>`;
+        const n=g.ix.reduce((a,i)=>a+D.n[x.k][i],0);s+=n;return`<td>${fmt(n)}</td>`});
+      return`<tr><td>${esc(g.et)}</td>${cs.join("")}<td class="tot">${fmt(s)}</td></tr>`});
+    filas.push(`<tr class="total"><td>Total del mes</td>${vs.map(x=>`<td>${fmt(x.mes)}</td>`).join("")}<td>${fmt(t.total)}</td></tr>`);
+    tit.textContent=lvista==="semana"?"Por semana":"Por día (lo más reciente arriba)";
+    tb.innerHTML=tabla([lvista==="semana"?"Semana":"Día",...vs.map(x=>x.v),"Total"],filas);
+    nota.textContent=lvista==="semana"?"Semanas de lunes a domingo, recortadas al mes.":"“ausente”: hubo reparto ese día y no vino. Vacío gris: todavía no estaba en el equipo.";
+  }
+}
+const segM=document.getElementById("meses");
+function renderMeses(){
+  const ms=[...new Set(D.dias.map(d=>d.slice(0,7)))];
+  segmento(segM,ms.map(k=>[k,MESES[+k.slice(5)-1].replace(/^./,c=>c.toUpperCase())]),mes,k=>{mes=k;guardar("gw-mes",k);renderMeses();renderLeads()});
+}
+
+/* ---------------- Difusiones (mismo formato) ---------------- */
+const BASES=["Operando","Prospecto","Lead","Inactivo"];
+let dvista=leer("gw-dvista","base");
+function renderDif(){
+  const dias=[...new Set(DIF.map(r=>r.dia))].sort(),sum=(a,f)=>a.reduce((s,r)=>s+f(r),0);
+  const env=sum(DIF,r=>r.env),int=sum(DIF,r=>r.int),sin=sum(DIF,r=>r.sin),resp=int+sin;
+  document.getElementById("dtitulo").textContent=dias.length>1?`Difusiones · del ${dm(fecha(dias[0]))} al ${dm(fecha(dias.at(-1)))}/${dias.at(-1).slice(0,4)}`:`Difusiones del ${dm(fecha(dias[0]))}/${dias[0].slice(0,4)}`;
+  document.getElementById("dkpis").innerHTML=[["Días de difusión",fmt(dias.length)],["Enviadas",fmt(env)],["Respondieron",fmt(resp)],
+    ["Con interés o en gestión",fmt(int)],["Sin interés",fmt(sin)],["Sin respuesta",fmt(env-resp)]]
+    .map(([s,b])=>`<div class="kpi"><span>${s}</span><b>${b}</b></div>`).join("");
+  segmento(document.getElementById("dseg"),[["base","Por base"],["vendedor","Por vendedor"],["dia","Por día"]],dvista,k=>{dvista=k;guardar("gw-dvista",k);renderDif()});
+  const tit=document.getElementById("dtit"),tb=document.getElementById("dtabla"),nota=document.getElementById("dnota");
+  const fila=(et,rs,extra=[])=>{const e=sum(rs,r=>r.env),i=sum(rs,r=>r.int),s=sum(rs,r=>r.sin);return[et,...extra,e,i+s,i,s,e-i-s]};
+  const enc=["Enviadas","Respondieron","Con interés o en gestión","Sin interés","Sin respuesta"];
+  if(dvista==="base"){
+    tit.textContent="Por base";
+    const fs=BASES.map(b=>DIF.filter(r=>r.base===b)).filter(rs=>rs.length).map(rs=>fila(rs[0].base,rs,[[...new Set(rs.map(r=>r.linea))].join(" · ")]));
+    tb.innerHTML=tabla(["Base","Línea",...enc],fs.map(f=>`<tr><td>${esc(f[0])}</td><td class="txt">${esc(f[1])}</td>${f.slice(2).map(x=>`<td>${fmt(x)}</td>`).join("")}</tr>`)
+      .concat(`<tr class="total"><td>Total</td><td></td>${fila("",DIF).slice(1).map(x=>`<td>${fmt(x)}</td>`).join("")}</tr>`),false);
+    nota.textContent="Respondieron = con interés o en gestión + sin interés. En Operando, las respuestas quedan en Gestión.";
+  }else if(dvista==="vendedor"){
+    tit.textContent="Asignadas por vendedor (con interés o en gestión)";
+    const bs=BASES.filter(b=>DIF.some(r=>r.base===b));
+    const fs=D.vs.map(v=>[v,...bs.map(b=>sum(DIF.filter(r=>r.base===b),r=>r.vend[v]||0))]).map(f=>[...f,f.slice(1).reduce((a,x)=>a+x,0)]);
+    tb.innerHTML=tabla(["Vendedor",...bs,"Total"],fs.map(f=>`<tr>${celdas(f)}</tr>`)
+      .concat(`<tr class="total"><td>Total</td>${bs.map((_,j)=>`<td>${fmt(sum(fs,f=>f[j+1]))}</td>`).join("")}<td>${fmt(sum(fs,f=>f.at(-1)))}</td></tr>`));
+    nota.textContent="Vendedor que figura como responsable en Kommo.";
+  }else{
+    tit.textContent="Por día (lo más reciente arriba)";
+    const fs=dias.slice().reverse().map(d=>fila(dia(d),DIF.filter(r=>r.dia===d)));
+    tb.innerHTML=tabla(["Día",...enc],fs.map(f=>`<tr>${celdas(f,false)}</tr>`).concat(`<tr class="total">${celdas(fila("Total",DIF),false)}</tr>`),false);
+    nota.textContent="Cada día suma las cuatro bases.";
+  }
+}
+
+/* ---------------- Pestañas ---------------- */
+function ruta(){
+  const v=location.hash==="#difusiones"?"difusiones":"leads";
+  for(const k of["leads","difusiones"]){document.getElementById("v-"+k).hidden=k!==v;
+    const t=document.getElementById("t-"+k);if(k===v)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")}
+  document.getElementById("meses").style.display=v==="leads"?"":"none";
+}
+addEventListener("hashchange",ruta);
+/* ---------------- Datos (Supabase) ---------------- */
+const CFG=window.TABLERO||{};
+const $=id=>document.getElementById(id);
+function mostrar(q){$("login").hidden=q!=="login";$("cab").hidden=$("app").hidden=q!=="app";$("estado").hidden=q!=="estado"}
+function estado(t){$("estado").textContent=t;mostrar("estado")}
+
+function preparar(p){
+  const vs=(p.meta&&p.meta.vendedores)||[...new Set(p.asignados.map(r=>r.vendedor))];
+  const dias=[...new Set(p.asignados.map(r=>r.fecha).concat(p.repartos.map(r=>r.fecha)))].sort();
+  const n=vs.map(()=>dias.map(()=>0));
+  for(const r of p.asignados){const v=vs.indexOf(r.vendedor),i=dias.indexOf(r.fecha);if(v>=0&&i>=0)n[v][i]+=Number(r.n)||0}
+  D={dias,vs,n};
+  REP=p.repartos.slice().sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:a.id-b.id)
+    .map(r=>[dias.indexOf(r.fecha),(r.presentes||[]).map(v=>vs.indexOf(v)).filter(k=>k>=0)]);
+  DIF=p.difusiones.map(d=>({dia:d.fecha,base:d.base,linea:d.linea||"",env:Number(d.enviadas)||0,int:Number(d.con_interes)||0,sin:Number(d.sin_interes)||0,
+    vend:Object.fromEntries(p.difusion_vendedor.filter(x=>x.etiqueta===d.etiqueta).map(x=>[x.vendedor,Number(x.n)||0]))}));
+  ultimo=D.dias.at(-1);
+  primero=D.vs.map((_,v)=>{const r=REP.find(([,ps])=>ps.includes(v));return r?r[0]:-1});
+  mes=leer("gw-mes",ultimo.slice(0,7));if(!D.dias.some(d=>d.startsWith(mes)))mes=ultimo.slice(0,7);
+  const act=p.meta&&p.meta.actualizado?new Date(p.meta.actualizado):null;
+  const txt=act&&!isNaN(act)?`${dm(act)}/${act.getFullYear()} ${String(act.getHours()).padStart(2,"0")}:${String(act.getMinutes()).padStart(2,"0")}`:dm(fecha(ultimo))+"/"+ultimo.slice(0,4);
+  $("upd").textContent=txt;
+  document.querySelectorAll(".hoyt").forEach(e=>e.textContent=txt);
+}
+
+async function todo(cli,tabla,orden){
+  let out=[],desde=0;
+  for(;;){
+    let q=cli.from(tabla).select("*");for(const o of orden)q=q.order(o);
+    const{data,error}=await q.range(desde,desde+999);
+    if(error)throw error;
+    out=out.concat(data);if(data.length<1000)return out;desde+=1000;
+  }
+}
+async function cargar(cli){
+  const[asignados,repartos,difusiones,difusion_vendedor,meta]=await Promise.all([
+    todo(cli,"tablero_asignados",["fecha","vendedor"]),todo(cli,"tablero_repartos",["id"]),
+    todo(cli,"tablero_difusiones",["fecha","etiqueta"]),todo(cli,"tablero_difusion_vendedor",["etiqueta","vendedor"]),
+    todo(cli,"tablero_meta",["clave"])]);
+  return{asignados,repartos,difusiones,difusion_vendedor,meta:(meta.find(x=>x.clave==="meta")||{}).valor||null};
+}
+
+function iniciar(p){
+  if(!p.asignados.length&&!p.repartos.length){estado("Todavía no hay datos cargados en el tablero.");return}
+  preparar(p);mostrar("app");renderMeses();renderLeads();
+  if(DIF.length)renderDif();
+  else{$("dtitulo").textContent="Difusiones";$("dkpis").innerHTML="";$("dseg").innerHTML="";$("dtit").textContent="Todavía no hay difusiones registradas.";$("dtabla").innerHTML="";$("dnota").textContent=""}
+  ruta();
+}
+
+let cli=null;
+async function conSesion(){
+  estado("Cargando datos…");
+  try{
+    const p=await cargar(cli);
+    if(!p.meta&&!p.asignados.length){await cli.auth.signOut();mostrar("login");$("lerror").textContent="Tu usuario no tiene acceso al tablero. Pedí que te agreguen.";return}
+    iniciar(p);
+  }catch(e){estado("No se pudieron cargar los datos ("+(e.message||e)+"). Probá recargar la página.")}
+}
+$("flogin").addEventListener("submit",async e=>{
+  e.preventDefault();$("lerror").textContent="";$("entrar").disabled=true;
+  try{
+    const{error}=await cli.auth.signInWithPassword({email:$("email").value.trim(),password:$("clave").value});
+    if(error){$("lerror").textContent=/invalid/i.test(error.message)?"Mail o contraseña incorrectos.":error.message;return}
+    $("clave").value="";await conSesion();
+  }finally{$("entrar").disabled=false}
+});
+$("salir").addEventListener("click",async()=>{if(cli)await cli.auth.signOut();mostrar("login")});
+
+if(!CFG.url||!CFG.clave){
+  if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))
+    fetch("datos-prueba.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(p=>{$("salir").hidden=true;iniciar(p)})
+      .catch(e=>estado("Modo prueba: falta datos-prueba.json ("+e.message+")."));
+  else estado("Falta completar config.js con la dirección y la clave pública de Supabase.");
+}else if(!window.supabase){estado("No se pudo cargar Supabase. Revisá la conexión y recargá la página.")}
+else{
+  cli=window.supabase.createClient(CFG.url,CFG.clave);
+  cli.auth.getSession().then(({data})=>data&&data.session?conSesion():mostrar("login")).catch(()=>mostrar("login"));
+}
+}
+</script>
+</body>
+</html>

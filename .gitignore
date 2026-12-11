@@ -1,0 +1,4 @@
+datos-prueba.json
+*.xlsx
+*.csv
+.env
