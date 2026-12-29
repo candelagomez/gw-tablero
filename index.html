@@ -8,8 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* Estética del "Reporte de ventas" mensual: Newsreader para títulos y cifras, IBM Plex Sans para el texto,
-   verde sobre gris cálido, tiras de contadores, tablas sin grilla y barras dentro de la celda. Claro y oscuro. */
+/* Disposición: barra con pestañas y meses, contadores en tarjetas y una tarjeta con la tabla elegida.
+   Estética del "Reporte de ventas" mensual: Newsreader para títulos y cifras, IBM Plex Sans para el texto,
+   verde sobre gris cálido y barras dentro de la celda. Claro y oscuro. */
 :root{color-scheme:light dark;
   --bg:light-dark(#f4f5f3,#141915);--card:light-dark(#ffffff,#1b211c);--ink:light-dark(#1c231f,#eef1ee);
   --mute:light-dark(#5c655f,#9aa49c);--line:light-dark(#dcdfd9,#2d352e);
@@ -26,23 +27,19 @@ header{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;
 .tabs a{display:flex;align-items:center;padding:0 16px;color:var(--mute);text-decoration:none;font-weight:500;border-bottom:2px solid transparent;min-height:60px}
 .tabs a[aria-current=page]{color:var(--accent);font-weight:600;border-bottom-color:var(--accent)}
 .der{margin-left:auto;display:flex;gap:12px;align-items:center}
-.seg{display:inline-flex;max-width:100%;overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:3px}
 .seg button{flex:none;font:inherit;font-size:13px;color:var(--mute);background:none;border:0;border-radius:999px;padding:5px 14px;min-height:34px;cursor:pointer;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--soft);color:var(--accent);font-weight:600}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 main{max-width:1280px;margin:0 auto;padding:24px 20px 60px}
-.filtro{margin-bottom:20px}
-.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px}
-.badge{background:var(--warn-soft);color:var(--warn);font-size:11px;font-weight:700;letter-spacing:.03em;padding:2px 8px;border-radius:999px}
-h1{font-family:var(--serif);font-weight:500;font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0 0 6px;text-wrap:balance}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(22px,3vw,28px);line-height:1.15;margin:0 0 6px;text-wrap:balance}
 h2{font-family:var(--serif);font-weight:500;font-size:20px;line-height:1.3;margin:0}
-.sub{color:var(--mute);margin:0 0 18px;font-size:14px;max-width:75ch}
-.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:28px}
-.kpis.cinco{grid-template-columns:repeat(5,minmax(0,1fr))}
-.kpi{background:var(--card);padding:16px 14px;display:flex;flex-direction:column;gap:4px}
-.kpi span{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;line-height:1.35}
-.kpi b{font-family:var(--serif);font-size:clamp(20px,2.6vw,27px);font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:auto}
-.kpi small{font-size:12px;color:var(--mute)}
+.sub{color:var(--mute);margin:0 0 18px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpis.cuatro{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:center}
+.kpi span{display:flex;align-items:center;justify-content:center;min-height:42px;padding:6px 8px;background:var(--soft);color:var(--accent);font-size:12px;font-weight:600;line-height:1.3}
+.kpi b{display:block;font-family:var(--serif);font-size:clamp(20px,2.4vw,28px);font-weight:500;line-height:1.3;padding:10px 4px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .cab{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
 .bloque{margin-top:28px}.bloque>h2{margin-bottom:12px}
@@ -64,18 +61,16 @@ h2{font-family:var(--serif);font-weight:500;font-size:20px;line-height:1.3;margi
 .p1{fill:var(--accent)}.p2{fill:var(--warn)}.p3{fill:var(--mute)}
 .ley{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mute);margin-top:8px}
 .ley span{display:inline-flex;align-items:center;gap:6px}.ley i{width:10px;height:10px;border-radius:3px}
-.scroll{overflow-x:auto;margin:0 -18px}
+.scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th{font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute);font-weight:600;text-align:right;padding:8px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
-td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
-th:first-child,td:first-child{text-align:left;padding-left:18px}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute);font-weight:600;text-align:right;padding:8px 10px;white-space:nowrap;background:var(--soft);color:var(--accent);border:1px solid var(--line)}
+td{padding:7px 10px;border:1px solid var(--line);text-align:right;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
 td:first-child{font-family:inherit;font-size:13px}
-th:last-child,td:last-child{padding-right:18px}
-tbody tr:last-child td{border-bottom:0}
-td.tot{font-weight:600}th.tot{color:var(--ink)}
-tr.total td,td.sel{background:var(--soft)}tr.total td{font-weight:600}th.sel{color:var(--accent)}
+td.tot{font-weight:600}
+tr.total td,td.sel{background:var(--soft)}tr.total td{font-weight:600}th.sel{text-decoration:underline;text-underline-offset:3px}
 td.aus{color:var(--mute);font:italic 12px "IBM Plex Sans",sans-serif;text-align:center}
-td.txt{text-align:left;color:var(--mute)}
+td.txt{text-align:left;color:var(--mute);font-family:inherit;white-space:normal;min-width:180px}
 .pill{display:inline-block;padding:2px 8px;border-radius:999px;font:600 12px "IBM Plex Sans",sans-serif;background:var(--soft);color:var(--accent)}
 .pill.mal{background:var(--bad-soft);color:var(--bad)}
 .barra{display:flex;align-items:center;justify-content:flex-end;gap:8px}
@@ -93,10 +88,10 @@ td.txt{text-align:left;color:var(--mute)}
 .login button:disabled{opacity:.6}
 .error{color:var(--bad);font-size:14px;margin:6px 0 0;min-height:1.4em}
 .estado{text-align:center;color:var(--mute);padding:40px 20px}
-@media(max-width:980px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:720px){.kpis,.kpis.cinco{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:last-child:nth-child(odd){grid-column:1/-1}.dos{grid-template-columns:minmax(0,1fr)}
+@media(max-width:980px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis.cuatro{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dos{grid-template-columns:minmax(0,1fr)}
   .emb{grid-template-columns:88px minmax(0,1fr) 52px 48px;gap:8px;font-size:12px}}
-@media(max-width:600px){.bar{gap:4px 16px;padding:10px 16px 0}.tabs{order:3;width:100%}.tabs a{min-height:44px;padding:0 12px}main{padding:18px 16px 48px}}
+@media(max-width:600px){.bar{gap:4px 16px;padding:10px 16px 0}.der{margin-left:0;width:100%;justify-content:space-between}.tabs{order:3;width:100%}.tabs a{min-height:44px;padding:0 12px}main{padding:18px 16px 48px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
@@ -106,7 +101,7 @@ td.txt{text-align:left;color:var(--mute)}
  <div class="bar">
   <div class="marca">Seguimiento comercial<small>Actualizado al <span id="upd"></span></small></div>
   <nav class="tabs" aria-label="Secciones"><a href="#leads" id="t-leads">Leads</a><a href="#difusiones" id="t-difusiones">Difusiones</a><a href="#ventas" id="t-ventas" hidden>Ventas</a></nav>
-  <div class="der"><button class="salir" id="salir" type="button">Salir</button></div>
+  <div class="der"><div class="seg" role="group" aria-label="Mes" id="meses"></div><button class="salir" id="salir" type="button">Salir</button></div>
  </div>
 </header>
 
@@ -122,9 +117,7 @@ td.txt{text-align:left;color:var(--mute)}
 </div>
 <p class="estado" id="estado">Cargando…</p>
 <main id="app" hidden>
- <div class="filtro" id="filtro"><div class="seg" role="group" aria-label="Mes" id="meses"></div></div>
  <section class="vista" id="v-leads">
-  <p class="eyebrow">Grupo West · Marketing y ventas</p>
   <h1 id="titulo"></h1>
   <p class="sub">Leads asignados en los repartos del mes (nuevos, alertas reasignadas y clientes a su vendedor). Las alertas que se mantienen con su dueño no suman.</p>
   <div class="kpis" id="kpis"></div>
@@ -137,7 +130,6 @@ td.txt{text-align:left;color:var(--mute)}
  </section>
 
  <section class="vista" id="v-difusiones" hidden>
-  <p class="eyebrow">Grupo West · Marketing y ventas</p>
   <h1 id="dtitulo"></h1>
   <p class="sub">250 mensajes por base y por día, cada base desde su línea. Respuestas según el export de Kommo; las que siguen en Contacto inicial cuentan como sin respuesta.</p>
   <div class="kpis" id="dkpis"></div>
@@ -150,32 +142,13 @@ td.txt{text-align:left;color:var(--mute)}
  </section>
 
  <section class="vista" id="v-ventas" hidden>
-  <p class="eyebrow">Grupo West · Marketing y ventas <span class="badge" id="vparcial" hidden></span></p>
   <h1 id="vtitulo"></h1>
-  <p class="sub">Leads, solicitudes, conversión y resultado económico. Solo solicitudes que vienen de leads; la venta suma las aprobadas. Cifras en pesos argentinos.</p>
-  <div class="kpis cinco" id="vkpis"></div>
-  <h2 style="margin-bottom:12px">Embudo de ventas</h2>
-  <div class="card" id="vembudo"></div>
-  <div class="bloque"><h2>Resultado económico e inversión</h2>
-   <div class="dos"><div class="card" id="vecon"></div><div class="card" id="vinv"></div></div></div>
-  <div class="bloque card">
-   <div class="cab"><h2 id="vtit"></h2><div class="seg" role="group" aria-label="Detalle del mes" id="vseg"></div></div>
-   <div class="scroll"><table id="vtabla"></table></div>
+  <p class="sub">Solicitudes que vienen de leads, por fecha de solicitud. La venta suma solo las aprobadas.</p>
+  <div class="kpis cuatro" id="vkpis"></div>
+  <div class="card">
+   <div class="cab"><h2 id="vtit"></h2><div class="seg" role="group" aria-label="Detalle" id="vseg"></div></div>
+   <div id="vcont"></div>
    <p class="nota" id="vnota"></p>
-  </div>
-  <div class="bloque"><h2 id="etit"></h2>
-   <div class="dos">
-    <div class="card graf"><div class="ptit">Venta bruta y venta neta</div><div id="gventa"></div>
-     <div class="ley"><span><i style="background:var(--accent)"></i>Venta bruta</span><span><i style="background:var(--soft);border:1px solid var(--accent)"></i>Venta neta</span></div></div>
-    <div class="card graf"><div class="ptit">Conversión por etapa (%)</div><div id="gconv"></div>
-     <div class="ley"><span><i style="background:var(--accent)"></i>Lead a solicitud</span><span><i style="background:var(--warn)"></i>Solicitud a venta</span><span><i style="background:var(--mute)"></i>Lead a venta</span></div></div>
-   </div>
-   <div class="card" style="margin-top:16px;padding-block:6px"><div class="scroll"><table id="etabla"></table></div></div>
-   <p class="nota" id="enota"></p></div>
-  <div class="bloque card">
-   <div class="cab"><h2>Evolución de la conversión</h2><div class="seg" role="group" aria-label="Conversión" id="cseg"></div></div>
-   <div class="scroll"><table id="ctabla"></table></div>
-   <p class="nota" id="cnota"></p>
   </div>
   <p class="fuente" id="vfuente"></p>
  </section>
@@ -199,7 +172,6 @@ const tabla=(enc,filas,total)=>`<thead><tr>${enc.map((h,i)=>`<th class="${i===en
 const celdas=(a,ultTot=true)=>a.map((x,i)=>i===0?`<td>${esc(x)}</td>`:`<td class="${ultTot&&i===a.length-1?"tot":""}">${typeof x==="number"?fmt(x):esc(x)}</td>`).join("");
 function segmento(el,ops,actual,cb){
   el.innerHTML=ops.map(([k,t])=>`<button data-k="${k}" aria-pressed="${k===actual}">${t}</button>`).join("");
-  const act=el.querySelector('[aria-pressed=true]');if(act&&el.scrollWidth>el.clientWidth)el.scrollLeft=act.offsetLeft-el.offsetLeft-(el.clientWidth-act.offsetWidth)/2;
   el.onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;cb(k)};
 }
 const guardar=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -271,7 +243,7 @@ const segM=document.getElementById("meses");
 function renderMeses(){
   const boton=k=>[k,MESES[+k.slice(5)-1].replace(/^./,c=>c.toUpperCase())];
   if(vistaActual()==="ventas"){
-    segmento(segM,mesesVen().map(boton),mesVen(),k=>{mesV=k;renderMeses();renderVentas()});return}
+    segmento(segM,mesesVen().map(k=>[k,nomMes(k).slice(0,3)]),mesVen(),k=>{mesV=k;renderMeses();renderVentas()});return}
   const ms=[...new Set(D.dias.map(d=>d.slice(0,7)))];
   segmento(segM,ms.map(boton),mes,k=>{mes=k;guardar("gw-mes",k);renderMeses();renderLeads()});
 }
@@ -313,7 +285,7 @@ function renderDif(){
 
 /* ---------------- Ventas (como el reporte mensual) ----------------
    Mes "vivo": sale de las solicitudes de la base. Mes cerrado: sale del reporte mensual. La inversión, siempre del reporte. */
-let vvista=leer("gw-vvista","vendedor"),cvista=leer("gw-cvista","vendedor"),mesV=null;
+let vvista=leer("gw-vvista","embudo"),cvista=leer("gw-cvista","vendedor"),mesV=null;
 const mesesVen=()=>[...new Set([...Object.keys(VEN.historia||{}),...Object.keys(VEN.meses||{})])].sort();
 const mesVen=()=>mesesVen().includes(mesV)?mesV:mesesVen().at(-1);
 const hay=x=>x!==undefined&&x!==null;
@@ -363,39 +335,48 @@ function grafConv(ms){
 
 function renderVentas(){
   const k=mesVen(),d=datosMes(k),T=d.total,[y,m]=k.split("-").map(Number),M=MESES[m-1],cd=fecha(d.corte),est=d.estimado?" (estimado)":"";
-  $("vtitulo").textContent=`Ventas de ${M} ${y}`;
-  $("vparcial").hidden=!d.parcial;$("vparcial").textContent=`Parcial al ${dm(cd)}`;
-  const prom=c=>hay(T[c])?`ticket prom. ${plata(div(T[c],T.aprobadas))}`:"";
-  $("vkpis").innerHTML=[["Leads",num(T.leads)],["Solicitudes",num(T.solicitudes)],["Aprobadas",num(T.aprobadas)],["Venta bruta",plata(T.bruta),prom("bruta")],["Venta neta",plata(T.neta),prom("neta")]]
-    .map(([s,b,p])=>`<div class="kpi"><span>${s}</span><b>${b}</b>${p?`<small>${p}</small>`:""}</div>`).join("");
-  $("vembudo").innerHTML=[["Leads",T.leads,1],["Solicitudes",T.solicitudes],["Aprobadas",T.aprobadas],["Rechazadas",T.rechazadas],["En proceso",proceso(T)]]
+  $("vtitulo").textContent=`Ventas de ${M} ${y} · del 01/${String(m).padStart(2,"0")} al ${dm(cd)}/${y}`;
+  $("vkpis").innerHTML=[["Leads",num(T.leads)],["Solicitudes",num(T.solicitudes)],["Aprobadas",num(T.aprobadas)],["Rechazadas",num(T.rechazadas)],
+    ["Venta bruta",plata(T.bruta)],["Venta neta",plata(T.neta)],["Ticket promedio bruto",plata(div(T.bruta,T.aprobadas))],["Ticket promedio neto",plata(div(T.neta,T.aprobadas))]]
+    .map(([s,b])=>`<div class="kpi"><span>${s}</span><b>${b}</b></div>`).join("");
+  const VS=[["embudo","Embudo"],["vendedor","Por vendedor"],["zona","Por zona"],["producto","Por producto"],["inversion","Inversión"],["evolucion","Evolución"],["conversion","Conversión"]];
+  if(!VS.some(x=>x[0]===vvista))vvista="embudo";
+  segmento($("vseg"),VS,vvista,x=>{vvista=x;guardar("gw-vvista",x);renderVentas()});
+  const caja=$("vcont"),nota=$("vnota");nota.textContent="";
+  $("vfuente").textContent=d.vivo?`Solicitudes: reporte del sistema cargado hasta el ${dm(cd)}/${y}. Leads: repartos hasta ese mismo día. Inversión: reporte mensual${d.nota?" ("+d.nota+")":""}.`:"Mes cerrado: números del reporte mensual de ventas.";
+
+  if(vvista==="embudo"){
+  $("vtit").textContent=`Embudo · ${M} ${y}`;nota.textContent="Porcentajes sobre el total de leads. En proceso: pendientes o sin calificar.";
+  caja.innerHTML=[["Leads",T.leads,1],["Solicitudes",T.solicitudes],["Aprobadas",T.aprobadas],["Rechazadas",T.rechazadas],["En proceso",proceso(T)]]
     .map(([t,n,f])=>{const p=f||div(n,T.leads);return`<div class="emb"><span>${t}</span><i><u style="width:${n?Math.max(p*100,1.5):0}%"></u></i><b>${num(n)}</b><em>${f?"100%":porc(p)}</em></div>`}).join("");
+  return}
+  if(vvista==="inversion"){
   const datos=(t,fs)=>`<div class="ptit">${t}</div>`+fs.map(([a,b])=>`<div class="dato"><span>${a}</span><b>${b}</b></div>`).join("");
   const dif=hay(T.neta)?T.bruta-T.neta:null,I=inv(T);
-  $("vecon").innerHTML=datos("Ventas aprobadas"+(d.parcial?" (parcial)":""),[["Venta bruta total",plata(T.bruta)],["Venta neta total",plata(T.neta)],["Diferencia (bruta − neta)",plata(dif)],
-    ["Diferencia / venta bruta",porc(div(dif,T.bruta))],["Ticket bruto promedio",plata(div(T.bruta,T.aprobadas))],["Ticket neto promedio",plata(div(T.neta,T.aprobadas))]]);
-  $("vinv").innerHTML=datos("Inversión en pauta y contenido",hay(I)?[["Gastado en Ads (USD)",hay(T.ads_usd)?"u$s"+fmt(T.ads_usd,2):"S/D"],["Gastado en Ads (ARS)"+est,plata(T.ads)],["Presupuesto de Ads usado"+est,hay(T.presupuesto)?fmt(T.presupuesto)+"%":"S/D"],
-    ["Video, edición y community",plata(T.video)],["Inversión total"+est,plata(I)],["Costo por lead"+est,plata(div(I,T.leads))],["Costo por venta"+est,plata(div(I,T.aprobadas))]]:[["Todavía no se cargó la inversión de este mes",""]]);
+  $("vtit").textContent=`Resultado económico e inversión · ${M} ${y}`;
+  caja.innerHTML=`<div class="dos"><div>${datos("Ventas aprobadas"+(d.parcial?" (parcial)":""),[["Venta bruta total",plata(T.bruta)],["Venta neta total",plata(T.neta)],["Diferencia (bruta − neta)",plata(dif)],
+    ["Diferencia / venta bruta",porc(div(dif,T.bruta))],["Ticket bruto promedio",plata(div(T.bruta,T.aprobadas))],["Ticket neto promedio",plata(div(T.neta,T.aprobadas))]])}</div><div>${datos("Inversión en pauta y contenido",hay(I)?[["Gastado en Ads (USD)",hay(T.ads_usd)?"u$s"+fmt(T.ads_usd,2):"S/D"],["Gastado en Ads (ARS)"+est,plata(T.ads)],["Presupuesto de Ads usado"+est,hay(T.presupuesto)?fmt(T.presupuesto)+"%":"S/D"],
+    ["Video, edición y community",plata(T.video)],["Inversión total"+est,plata(I)],["Costo por lead"+est,plata(div(I,T.leads))],["Costo por venta"+est,plata(div(I,T.aprobadas))]]:[["Todavía no se cargó la inversión de este mes",""]])}</div></div>`;
+  return}
 
-  /* Detalle del mes */
-  segmento($("vseg"),[["vendedor","Por vendedor"],["zona","Por zona"],["producto","Por producto"]],vvista,x=>{vvista=x;guardar("gw-vvista",x);renderVentas()});
-  if(!["vendedor","zona","producto"].includes(vvista))vvista="vendedor";
+  if(["vendedor","zona","producto"].includes(vvista)){
   const vend=vvista==="vendedor",g=d[vvista]||{},nom=Object.keys(g).sort((a,b)=>(g[b].bruta||0)-(g[a].bruta||0)||(g[b].solicitudes||0)-(g[a].solicitudes||0));
-  $("vtit").textContent=`Por ${vvista} · ${M}`;
+  $("vtit").textContent=`Por ${vvista} · ${M} ${y}`;
   if(nom.length){
     const max=Math.max(1,...nom.map(n=>g[n].bruta||0));
     const fila=(t,c,tot)=>{const p=aprob(c);return`<tr${tot?' class="total"':""}><td>${esc(t)}</td>${vend?`<td>${num(c.leads)}</td>`:""}<td>${num(c.solicitudes)}</td>${vend?`<td>${porc(div(c.solicitudes,c.leads))}</td>`:""}
       <td>${num(c.aprobadas)}</td><td>${num(c.rechazadas)}</td><td>${num(proceso(c))}</td><td>${hay(p)?`<span class="pill${p<.35?" mal":""}">${porc(p)}</span>`:"—"}</td>
       <td>${tot?plata(c.bruta):`<div class="barra"><i><u style="width:${c.bruta?Math.max(c.bruta/max*100,3):0}%"></u></i>${plata(c.bruta)}</div>`}</td><td>${plata(c.neta)}</td></tr>`};
-    $("vtabla").innerHTML=tabla([{vendedor:"Vendedor",zona:"Zona",producto:"Categoría"}[vvista],...(vend?["Leads asig.","Solic.","% leads a solic."]:["Solic."]),"Aprob.","Rech.","En proceso","% aprob.","Venta bruta","Venta neta"],
-      nom.map(n=>fila(n,g[n])).concat(fila("Total",T,true)),false);
-    $("vnota").textContent="% aprob.: aprobadas sobre aprobadas más rechazadas; en rojo, menos de 35%."+(vend&&g.Otros?" Otros: cargadas por alguien que no es del equipo de vendedores.":"");
-  }else{$("vtabla").innerHTML="";$("vnota").textContent=`El reporte de ${M} no trae el desglose por ${vvista}.`}
+    caja.innerHTML='<div class="scroll"><table>'+tabla([{vendedor:"Vendedor",zona:"Zona",producto:"Categoría"}[vvista],...(vend?["Leads asig.","Solic.","% leads a solic."]:["Solic."]),"Aprob.","Rech.","En proceso","% aprob.","Venta bruta","Venta neta"],
+      nom.map(n=>fila(n,g[n])).concat(fila("Total",T,true)),false)+"</table></div>";
+    nota.textContent="% aprob.: aprobadas sobre aprobadas más rechazadas; en rojo, menos de 35%."+(vend&&g.Otros?" Otros: cargadas por alguien que no es del equipo de vendedores.":"");
+  }else{caja.innerHTML="";nota.textContent=`El reporte de ${M} no trae el desglose por ${vvista}.`}
+  return}
 
   /* Evolución mensual */
   const ms=mesesVen().map(datosMes),sel=x=>x.k===k?' class="sel"':"";
-  $("etit").textContent=`Evolución mensual · ${nomMes(ms[0].k)} a ${nomMes(ms.at(-1).k)}`;
-  $("gventa").innerHTML=grafVenta(ms);$("gconv").innerHTML=grafConv(ms);
+  if(vvista==="evolucion"){
+  $("vtit").textContent=`Evolución mensual · ${nomMes(ms[0].k)} a ${nomMes(ms.at(-1).k)}`;
   const e=f=>(t,x)=>{const v=f(t);return v+(x.estimado&&v!=="S/D"?"*":"")};
   const F=[["Leads",t=>num(t.leads)],["Solicitudes",t=>num(t.solicitudes)],["Aprobadas",t=>num(t.aprobadas)],["Rechazadas",t=>num(t.rechazadas)],
     ["Conv. lead a solicitud",t=>porc(div(t.solicitudes,t.leads))],["Conv. solicitud a venta",t=>porc(div(t.aprobadas,t.solicitudes))],["Conv. lead a venta",t=>porc(div(t.aprobadas,t.leads),2)],
@@ -404,10 +385,15 @@ function renderVentas(){
     ["Video, edición y community",t=>plata(t.video)],["Inversión total",e(t=>plata(inv(t)))],["Costo por lead",e(t=>plata(div(inv(t),t.leads)))],["Costo por solicitud",e(t=>plata(div(inv(t),t.solicitudes)))],
     ["Costo por venta",e(t=>plata(div(inv(t),t.aprobadas)))],["Costo por venta / ticket",e(t=>porc(div(div(inv(t),t.aprobadas),div(t.bruta,t.aprobadas))))]];
   const enc=c=>`<thead><tr><th>${c}</th>${ms.map(x=>`<th${sel(x)}>${nomMes(x.k)}${x.parcial?" (parcial)":""}</th>`).join("")}</tr></thead>`;
-  $("etabla").innerHTML=enc("Métrica")+"<tbody>"+F.map(([t,f])=>`<tr><td>${t}</td>${ms.map(x=>`<td${sel(x)}>${f(x.total,x)}</td>`).join("")}</tr>`).join("")+"</tbody>";
-  $("enota").textContent="* Con dólar estimado. S/D: ese mes no se registró el dato.";
+  caja.innerHTML='<div class="scroll"><table>'+enc("Métrica")+"<tbody>"+F.map(([t,f])=>`<tr><td>${t}</td>${ms.map(x=>`<td${sel(x)}>${f(x.total,x)}</td>`).join("")}</tr>`).join("")+"</tbody></table></div>"+
+    `<div class="dos graf" style="margin-top:20px"><div><div class="ptit">Venta bruta y venta neta</div>${grafVenta(ms)}<div class="ley"><span><i style="background:var(--accent)"></i>Venta bruta</span><span><i style="background:var(--soft);border:1px solid var(--accent)"></i>Venta neta</span></div></div>
+     <div><div class="ptit">Conversión por etapa (%)</div>${grafConv(ms)}<div class="ley"><span><i style="background:var(--accent)"></i>Lead a solicitud</span><span><i style="background:var(--warn)"></i>Solicitud a venta</span><span><i style="background:var(--mute)"></i>Lead a venta</span></div></div></div>`;
+  nota.textContent="* Con dólar estimado. S/D: ese mes no se registró el dato.";
+  return}
 
   /* Conversión por vendedor y producto, mes a mes */
+  $("vtit").textContent="Conversión mes a mes";
+  caja.innerHTML='<div class="seg" role="group" aria-label="Conversión" id="cseg" style="margin-bottom:12px"></div><div class="scroll"><table id="ctabla"></table></div>';
   segmento($("cseg"),[["vendedor","Aprobación por vendedor"],["venta","Lead a venta por vendedor"],["producto","Aprobación por producto"]],cvista,x=>{cvista=x;guardar("gw-cvista",x);renderVentas()});
   const GR=[["Vitrinas y bateas",/vitrina/i],["Heladeras y exhibidoras",/heladera/i],["Freezers",/freezer/i],["Cortadoras y balanzas",/cortadora|balanza/i],["Crédito",/cr[eé]dito/i],["Producto genérico",/gen[eé]rico/i]];
   const grupo=n=>cvista==="producto"?(GR.find(([,re])=>re.test(n))||["Otros, combos y tecnología"])[0]:n;
@@ -418,8 +404,7 @@ function renderVentas(){
   $("ctabla").innerHTML=`<thead><tr><th>${cvista==="producto"?"Categoría":"Vendedor"}</th>${con.map(i=>`<th${sel(ms[i])}>${nomMes(ms[i].k)}</th>`).join("")}</tr></thead><tbody>`+
     orden.filter(n=>mat.some(o=>o[n])).map(n=>`<tr><td>${esc(n)}</td>${con.map(i=>`<td${sel(ms[i])}>${conv(mat[i][n])}</td>`).join("")}</tr>`).join("")+
     `<tr class="total"><td>Total</td>${con.map(i=>`<td>${conv(ms[i].total)}</td>`).join("")}</tr></tbody>`;
-  $("cnota").textContent="Aparecen los meses que tienen desglose. — : sin solicitudes resueltas."+(cvista==="producto"?" Las categorías cambiaron de nombre entre meses, así que se agrupan para poder compararlas.":cvista==="venta"?" S/D: sin leads asignados registrados.":" Con pocas solicitudes el porcentaje no es representativo.");
-  $("vfuente").textContent=d.vivo?`Solicitudes: reporte del sistema cargado hasta el ${dm(cd)}/${y}. Leads: repartos hasta ese mismo día. Inversión: reporte mensual${d.nota?" ("+d.nota+")":""}.`:"Mes cerrado: números del reporte mensual de ventas.";
+  nota.textContent="Aparecen los meses que tienen desglose. — : sin solicitudes resueltas."+(cvista==="producto"?" Las categorías cambiaron de nombre entre meses, así que se agrupan para poder compararlas.":cvista==="venta"?" S/D: sin leads asignados registrados.":" Con pocas solicitudes el porcentaje no es representativo.");
 }
 
 /* ---------------- Pestañas ---------------- */
@@ -428,7 +413,7 @@ function ruta(){
   const v=vistaActual();
   for(const k of["leads","difusiones","ventas"]){document.getElementById("v-"+k).hidden=k!==v;
     const t=document.getElementById("t-"+k);if(k===v)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")}
-  document.getElementById("filtro").hidden=v==="difusiones";
+  document.getElementById("meses").hidden=v==="difusiones";
   if(D)renderMeses();
 }
 addEventListener("hashchange",ruta);
