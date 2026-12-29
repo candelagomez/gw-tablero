@@ -40,6 +40,8 @@ h2{font-family:var(--serif);font-weight:500;font-size:20px;line-height:1.3;margi
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:center}
 .kpi span{display:flex;align-items:center;justify-content:center;min-height:42px;padding:6px 8px;background:var(--soft);color:var(--accent);font-size:12px;font-weight:600;line-height:1.3}
 .kpi b{display:block;font-family:var(--serif);font-size:clamp(20px,2.4vw,28px);font-weight:500;line-height:1.3;padding:10px 4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi small{display:block;color:var(--mute);font-size:12px;padding:0 6px 10px;margin-top:-6px}
+.busca{font:inherit;font-size:14px;width:100%;padding:8px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:40px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .cab{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
 .bloque{margin-top:28px}.bloque>h2{margin-bottom:12px}
@@ -91,7 +93,7 @@ td.txt{text-align:left;color:var(--mute);font-family:inherit;white-space:normal;
 @media(max-width:980px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis.cuatro{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dos{grid-template-columns:minmax(0,1fr)}
   .emb{grid-template-columns:88px minmax(0,1fr) 52px 48px;gap:8px;font-size:12px}}
-@media(max-width:600px){.bar{gap:4px 16px;padding:10px 16px 0}.der{margin-left:0;width:100%;justify-content:space-between}.tabs{order:3;width:100%}.tabs a{min-height:44px;padding:0 12px}main{padding:18px 16px 48px}}
+@media(max-width:600px){.bar{gap:4px 16px;padding:10px 16px 0}.der{margin-left:0;width:100%;justify-content:space-between}.tabs{order:3;width:100%}.tabs{gap:0;justify-content:space-between}.tabs a{flex:none;min-height:44px;padding:0 6px;font-size:14px}main{padding:18px 16px 48px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
@@ -100,7 +102,7 @@ td.txt{text-align:left;color:var(--mute);font-family:inherit;white-space:normal;
 <header id="cab" hidden>
  <div class="bar">
   <div class="marca">Seguimiento comercial<small>Actualizado al <span id="upd"></span></small></div>
-  <nav class="tabs" aria-label="Secciones"><a href="#leads" id="t-leads">Leads</a><a href="#difusiones" id="t-difusiones">Difusiones</a><a href="#ventas" id="t-ventas" hidden>Ventas</a></nav>
+  <nav class="tabs" aria-label="Secciones"><a href="#leads" id="t-leads">Leads</a><a href="#difusiones" id="t-difusiones">Difusiones</a><a href="#ventas" id="t-ventas" hidden>Ventas</a><a href="#organico" id="t-organico" hidden>Orgánico</a></nav>
   <div class="der"><div class="seg" role="group" aria-label="Mes" id="meses"></div><button class="salir" id="salir" type="button">Salir</button></div>
  </div>
 </header>
@@ -152,11 +154,24 @@ td.txt{text-align:left;color:var(--mute);font-family:inherit;white-space:normal;
   </div>
   <p class="fuente" id="vfuente"></p>
  </section>
+
+ <section class="vista" id="v-organico" hidden>
+  <h1 id="otitulo"></h1>
+  <p class="sub">Publicaciones de Facebook e Instagram del mes y lo que juntó cada una desde que salió.</p>
+  <div class="kpis cuatro" id="okpis"></div>
+  <div class="card">
+   <div class="cab"><h2 id="otit"></h2><div class="seg" role="group" aria-label="Detalle" id="oseg"></div></div>
+   <input class="busca" id="obusca" type="search" placeholder="Buscar publicación…" aria-label="Buscar publicación">
+   <div id="ocont"></div>
+   <p class="nota" id="onota"></p>
+  </div>
+  <p class="fuente" id="ofuente"></p>
+ </section>
 </main>
 
 <script>
 {
-let D,REP,DIF,EMB={},VEN={},ultimo,primero,mes;
+let D,REP,DIF,EMB={},VEN={},ORG=[],ORGV=null,ultimo,primero,mes;
 const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const DOW=["dom","lun","mar","mié","jue","vie","sáb"];
 const fmt=(n,d=0)=>n.toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -244,6 +259,8 @@ function renderMeses(){
   const boton=k=>[k,MESES[+k.slice(5)-1].replace(/^./,c=>c.toUpperCase())];
   if(vistaActual()==="ventas"){
     segmento(segM,mesesVen().map(k=>[k,nomMes(k).slice(0,3)]),mesVen(),k=>{mesV=k;renderMeses();renderVentas()});return}
+  if(vistaActual()==="organico"){
+    segmento(segM,mesesOrg().map(k=>[k,nomMes(k).slice(0,3)]),mesOrg(),k=>{mesO=k;renderMeses();renderOrg()});return}
   const ms=[...new Set(D.dias.map(d=>d.slice(0,7)))];
   segmento(segM,ms.map(boton),mes,k=>{mes=k;guardar("gw-mes",k);renderMeses();renderLeads()});
 }
@@ -407,11 +424,64 @@ function renderVentas(){
   nota.textContent="Aparecen los meses que tienen desglose. — : sin solicitudes resueltas."+(cvista==="producto"?" Las categorías cambiaron de nombre entre meses, así que se agrupan para poder compararlas.":cvista==="venta"?" S/D: sin leads asignados registrados.":" Con pocas solicitudes el porcentaje no es representativo.");
 }
 
+/* ---------------- Orgánico (publicaciones de Facebook e Instagram) ---------------- */
+let ovista=leer("gw-ovista","posts"),mesO=null;
+const mesesOrg=()=>[...new Set(ORG.map(p=>p.fecha.slice(0,7)))].sort();
+const mesOrg=()=>mesesOrg().includes(mesO)?mesO:mesesOrg().at(-1);
+function sumaOrg(ps){
+  const s=(f,q=ps)=>q.reduce((a,p)=>a+(p[f]||0),0);
+  return{posts:ps.length,nig:ps.filter(p=>hay(p.ig)).length,nfb:ps.filter(p=>hay(p.fb)).length,alcance:s("alcance"),ig:s("ig"),fb:s("fb"),fbp:s("fb",ps.filter(p=>p.pauta))};
+}
+function renderOrg(){
+  const k=mesOrg(),[y,m]=k.split("-").map(Number),M=MESES[m-1],ps=ORG.filter(p=>p.fecha.startsWith(k)),T=sumaOrg(ps);
+  const finMes=iso(new Date(y,m,0)),visto=ORGV?iso(ORGV):finMes,corte=visto<finMes?visto:finMes,parcial=corte<finMes;
+  // Mes en curso: se compara con los mismos días del mes anterior.
+  const kp=iso(new Date(y,m-2,1)).slice(0,7),A=mesesOrg().includes(kp)?sumaOrg(ORG.filter(p=>p.fecha.startsWith(kp)&&(!parcial||p.fecha.slice(8)<=corte.slice(8)))):null;
+  const antes=c=>{if(!A)return"";const v=A[c]?T[c]/A[c]-1:null;return`<small>${nomMes(kp)}: ${fmt(A[c])}${v===null?"":` · ${v>=0?"+":"−"}${fmt(Math.abs(v)*100)}%`}</small>`};
+  $("otitulo").textContent=`Orgánico de ${M} ${y} · del 01/${String(m).padStart(2,"0")} al ${dm(fecha(corte))}/${y}`;
+  $("okpis").innerHTML=[["Publicaciones en Instagram","nig"],["Alcance Instagram (suma por post)","alcance"],["Interacciones Instagram","ig"],["Interacciones Facebook","fb"]]
+    .map(([t,c])=>`<div class="kpi"><span>${t}</span><b>${fmt(T[c])}</b>${c==="fb"?`<small>Sin pauta: ${fmt(T.fb-T.fbp)}</small>`:""}${antes(c)}</div>`).join("");
+  segmento($("oseg"),[["posts","Publicaciones"],["dia","Por día"],["semana","Por semana"],["evolucion","Evolución"]],ovista,x=>{ovista=x;guardar("gw-ovista",x);renderOrg()});
+  const caja=$("ocont"),nota=$("onota"),sd=x=>hay(x)?fmt(x):"—",TIPO={VIDEO:"Video",IMAGE:"Imagen",CAROUSEL_ALBUM:"Carrusel"};
+  $("obusca").hidden=ovista!=="posts";
+  $("ofuente").textContent=`Datos de Meta al ${ORGV?dmh(ORGV):dm(fecha(corte))}.${A&&parcial?` La comparación toma ${MESES[+kp.slice(5)-1]} hasta el día ${+corte.slice(8)}.`:""} Los meses viejos quedan con los números de la última vez que se leyeron.`;
+  const FIL=t=>[fmt(t.posts),fmt(t.alcance),fmt(t.ig),porc(div(t.ig,t.alcance),2),fmt(t.fb),fmt(t.fbp)].map(x=>`<td>${x}</td>`).join("");
+  const ENC=["Publicaciones","Alcance IG","Interacc. IG","Tasa interacc. IG","Interacc. FB","FB con pauta"];
+  if(ovista==="semana"){
+    $("otit").textContent=`Por semana · ${M} ${y}`;
+    const g={};for(const p of ps)(g[lunesDe(p.fecha)]??=[]).push(p);
+    caja.innerHTML='<div class="scroll"><table>'+tabla(["Semana",...ENC],Object.keys(g).sort().map(l=>{const b=fecha(l);b.setDate(b.getDate()+6);const f=iso(b);
+      return`<tr><td>${dm(fecha(l<k+"-01"?k+"-01":l))} al ${dm(fecha(f>corte?corte:f))}</td>${FIL(sumaOrg(g[l]))}</tr>`}).concat(`<tr class="total"><td>Total</td>${FIL(T)}</tr>`),false)+"</table></div>";
+    nota.textContent="Por fecha de publicación, semanas de lunes a domingo recortadas al mes. FB con pauta: interacciones de posts que se usaron en un anuncio.";
+  }else if(ovista==="dia"){
+    $("otit").textContent=`Por día · ${M} ${y} (lo más reciente arriba)`;
+    const ds=[...new Set(ps.map(p=>p.fecha))].sort().reverse();
+    caja.innerHTML='<div class="scroll"><table>'+tabla(["Día",...ENC],ds.map(d=>`<tr><td>${dia(d)}</td>${FIL(sumaOrg(ps.filter(p=>p.fecha===d)))}</tr>`)
+      .concat(`<tr class="total"><td>Total</td>${FIL(T)}</tr>`),false)+"</table></div>";
+    nota.textContent="Por fecha de publicación: lo que juntó hasta hoy lo publicado cada día. Los días sin publicaciones no aparecen. FB con pauta: interacciones de posts que se usaron en un anuncio.";
+  }else if(ovista==="evolucion"){
+    const ms=mesesOrg(),ts=ms.map(x=>sumaOrg(ORG.filter(p=>p.fecha.startsWith(x)))),sel=x=>x===k?' class="sel"':"";
+    $("otit").textContent=`Evolución mensual · ${nomMes(ms[0])} a ${nomMes(ms.at(-1))}`;
+    const F=[["Publicaciones en Instagram",t=>fmt(t.nig)],["Publicaciones en Facebook",t=>fmt(t.nfb)],["Alcance Instagram",t=>fmt(t.alcance)],["Alcance por publicación",t=>num(div(t.alcance,t.nig))],["Interacciones Instagram",t=>fmt(t.ig)],
+      ["Tasa de interacción Instagram",t=>porc(div(t.ig,t.alcance),2)],["Interacciones Facebook",t=>fmt(t.fb)],["Facebook, posts con pauta",t=>fmt(t.fbp)],["Facebook, posts sin pauta",t=>fmt(t.fb-t.fbp)]];
+    caja.innerHTML=`<div class="scroll"><table><thead><tr><th>Métrica</th>${ms.map(x=>`<th${sel(x)}>${nomMes(x)}${ORGV&&iso(ORGV).startsWith(x)?" (parcial)":""}</th>`).join("")}</tr></thead><tbody>`+
+      F.map(([t,f])=>`<tr><td>${t}</td>${ts.map((x,i)=>`<td${sel(ms[i])}>${f(x)}</td>`).join("")}</tr>`).join("")+"</tbody></table></div>";
+    nota.textContent="Por mes de publicación. El alcance suma el de cada post: una misma persona puede contarse más de una vez.";
+  }else{
+    ovista="posts";$("otit").textContent=`Publicaciones · ${M} ${y}`;
+    const q=$("obusca").value.trim().toLowerCase(),L=ps.filter(p=>!q||(p.titulo||"").toLowerCase().includes(q)).sort((a,b)=>((b.ig||0)+(b.fb||0))-((a.ig||0)+(a.fb||0)));
+    caja.innerHTML=L.length?'<div class="scroll"><table>'+tabla(["Fecha","Publicación","Formato","Pauta","Alcance IG","Interacc. IG","Interacc. FB"],
+      L.map(p=>`<tr><td>${dm(fecha(p.fecha))}</td><td class="txt">${esc(p.titulo||"(sin texto)")}</td><td class="txt" style="min-width:0">${TIPO[p.tipo]||"—"}</td><td>${p.pauta?'<span class="pill">Con pauta</span>':"—"}</td><td>${sd(p.alcance)}</td><td>${sd(p.ig)}</td><td>${sd(p.fb)}</td></tr>`),false).replace(/<th class="">(Publicación|Formato)/g,'<th style="text-align:left">$1')+"</table></div>":'<p class="estado">No hay publicaciones con ese texto.</p>';
+    nota.textContent=`${fmt(L.length)} publicaciones, de más a menos interacciones. Facebook e Instagram van juntas cuando coinciden fecha y texto. Con pauta: el post de Facebook se usó en un anuncio.`;
+  }
+}
+document.getElementById("obusca").addEventListener("input",()=>renderOrg());
+
 /* ---------------- Pestañas ---------------- */
-const vistaActual=()=>location.hash==="#difusiones"?"difusiones":location.hash==="#ventas"&&mesesVen().length?"ventas":"leads";
+const vistaActual=()=>location.hash==="#difusiones"?"difusiones":location.hash==="#ventas"&&mesesVen().length?"ventas":location.hash==="#organico"&&ORG.length?"organico":"leads";
 function ruta(){
   const v=vistaActual();
-  for(const k of["leads","difusiones","ventas"]){document.getElementById("v-"+k).hidden=k!==v;
+  for(const k of["leads","difusiones","ventas","organico"]){document.getElementById("v-"+k).hidden=k!==v;
     const t=document.getElementById("t-"+k);if(k===v)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")}
   document.getElementById("meses").hidden=v==="difusiones";
   if(D)renderMeses();
@@ -435,6 +505,7 @@ function preparar(p){
     vend:Object.fromEntries(p.difusion_vendedor.filter(x=>x.etiqueta===d.etiqueta).map(x=>[x.vendedor,Number(x.n)||0]))}));
   EMB=(p.meta&&p.meta.embudo)||{};
   VEN=(p.meta&&p.meta.ventas)||{};
+  const o=(p.meta&&p.meta.organico)||{};ORG=o.posts||[];ORGV=o.visto?new Date(o.visto):null;
   ultimo=D.dias.at(-1);
   primero=D.vs.map((_,v)=>{const r=REP.find(([,ps])=>ps.includes(v));return r?r[0]:-1});
   mes=leer("gw-mes",ultimo.slice(0,7));if(!D.dias.some(d=>d.startsWith(mes)))mes=ultimo.slice(0,7);
@@ -466,7 +537,7 @@ function iniciar(p){
   preparar(p);mostrar("app");renderMeses();renderLeads();
   if(DIF.length)renderDif();
   else{$("dtitulo").textContent="Difusiones";$("dkpis").innerHTML="";$("dseg").innerHTML="";$("dtit").textContent="Todavía no hay difusiones registradas.";$("dtabla").innerHTML="";$("dnota").textContent=""}
-  $("t-ventas").hidden=!mesesVen().length;if(mesesVen().length)renderVentas();
+  $("t-ventas").hidden=!mesesVen().length;if(mesesVen().length)renderVentas();$("t-organico").hidden=!ORG.length;if(ORG.length)renderOrg();
   ruta();
 }
 
