@@ -40,6 +40,8 @@ h1{font-size:22px;line-height:1.25;font-weight:600;margin:0 0 4px;text-wrap:bala
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;text-align:center}
 .kpi span{display:block;background:var(--azul);color:#fff;font-size:12px;font-weight:600;padding:6px 8px;min-height:44px;display:flex;align-items:center;justify-content:center;line-height:1.3}
 .kpi b{display:block;font-size:clamp(22px,2.4vw,28px);font-weight:700;color:light-dark(#1f4e79,#9cc7f0);padding:10px 4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpis.cuatro{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpis.cuatro b{font-size:clamp(17px,2.2vw,26px)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
 .cab{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
 .cab h2{font-size:16px;font-weight:600;margin:0;color:light-dark(#1f4e79,#9cc7f0)}
@@ -65,8 +67,8 @@ td.txt{text-align:left;color:var(--mute)}
 .error{color:light-dark(#b3261e,#f2a8a3);font-size:14px;margin:6px 0 0;min-height:1.4em}
 .estado{text-align:center;color:var(--mute);padding:40px 20px}
 .fuente{color:var(--mute);font-size:12px;margin-top:14px}
-@media(max-width:980px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{gap:8px;padding:8px 16px 0}.der{margin-left:0;width:100%;padding-bottom:8px}
+@media(max-width:980px){.kpis,.kpis.cuatro{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.kpis,.kpis.cuatro{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{gap:8px;padding:8px 16px 0}.der{margin-left:0;width:100%;padding-bottom:8px}
   .tabs{order:3;width:100%}.tabs a{min-height:44px}table{font-size:13px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
@@ -76,7 +78,7 @@ td.txt{text-align:left;color:var(--mute)}
 <header id="cab" hidden>
  <div class="bar">
   <div class="marca">Seguimiento comercial<small>Actualizado al <span id="upd"></span></small></div>
-  <nav class="tabs" aria-label="Secciones"><a href="#leads" id="t-leads">Leads</a><a href="#difusiones" id="t-difusiones">Difusiones</a></nav>
+  <nav class="tabs" aria-label="Secciones"><a href="#leads" id="t-leads">Leads</a><a href="#difusiones" id="t-difusiones">Difusiones</a><a href="#ventas" id="t-ventas" hidden>Ventas</a></nav>
   <div class="der"><div class="seg" role="group" aria-label="Mes" id="meses"></div><button class="salir" id="salir" type="button">Salir</button></div>
  </div>
 </header>
@@ -116,11 +118,23 @@ td.txt{text-align:left;color:var(--mute)}
   </div>
   <p class="fuente">Base gw al <span class="hoyt"></span> (campana y campana_contacto).</p>
  </section>
+
+ <section class="vista" id="v-ventas" hidden>
+  <h1 id="vtitulo"></h1>
+  <p class="sub">Solicitudes que vienen de leads, por fecha de solicitud. La venta suma solo las aprobadas.</p>
+  <div class="kpis cuatro" id="vkpis"></div>
+  <div class="card">
+   <div class="cab"><h2 id="vtit"></h2><div class="seg" role="group" aria-label="Detalle" id="vseg"></div></div>
+   <div class="scroll"><table id="vtabla"></table></div>
+   <p class="nota" id="vnota"></p>
+  </div>
+  <p class="fuente" id="vfuente"></p>
+ </section>
 </main>
 
 <script>
 {
-let D,REP,DIF,EMB={},ultimo,primero,mes;
+let D,REP,DIF,EMB={},VEN={},ultimo,primero,mes;
 const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const DOW=["dom","lun","mar","mié","jue","vie","sáb"];
 const fmt=(n,d=0)=>n.toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -177,7 +191,7 @@ function renderLeads(){
     tit.textContent=`Calificados por vendedor · ${M} ${y}`;
     tb.innerHTML=tabla(["Vendedor","Asignados","Calificaban al asignar","Califican hoy","No califican","Sin definir","Con gestión","Con solicitud"],
       fs.map(f=>`<tr>${celdas(f,false)}</tr>`).concat(`<tr class="total">${celdas(["Total",...C.map((_,j)=>fs.reduce((a,f)=>a+f[j+1],0))],false)}</tr>`),false);
-    nota.textContent=`Según Kommo al ${dmh(new Date(e.actualizado))}; se actualiza una vez por día. Cada teléfono cuenta una vez, para el último vendedor. Califica: campo Califica en Sí, con interés o solicitud. No califica: campo en No, fuera de zona o sin comercio. Sin definir: no hay dato. Con gestión y con solicitud cuentan solo los que califican; la gestión es la que quedó registrada en la etapa o en el campo Califica.`;
+    nota.textContent=`Según Kommo al ${dmh(new Date(e.actualizado))}; se actualiza una vez por día. Cada teléfono cuenta una vez, para el último vendedor. Vale lo último que se supo. Califica: solicitud, campo Califica en Sí, con interés, o de gestión avanzó a una insistencia. No califica: campo en No, o quedó en fuera de zona o sin comercio. Sin definir: en gestión sin trabajar todavía, o marcado Sin dato. Con gestión y con solicitud cuentan solo los que califican; la gestión es la que quedó registrada en la etapa o en el campo Califica.`;
   }else if(lv==="vendedor"){
     tit.textContent=`Por vendedor · ${M} ${y}`;
     tb.innerHTML=tabla(["Vendedor",esHoy?"Hoy":dm(fecha(t.hoy)),"Esta semana","En el mes","% del mes","Días sin asignar por no venir","Repartos sin asignar","Fechas que no vino"],
@@ -205,8 +219,11 @@ function renderLeads(){
 }
 const segM=document.getElementById("meses");
 function renderMeses(){
+  const boton=k=>[k,MESES[+k.slice(5)-1].replace(/^./,c=>c.toUpperCase())];
+  if(vistaActual()==="ventas"){
+    segmento(segM,mesesVen().map(boton),mesVen(),k=>{mesV=k;renderMeses();renderVentas()});return}
   const ms=[...new Set(D.dias.map(d=>d.slice(0,7)))];
-  segmento(segM,ms.map(k=>[k,MESES[+k.slice(5)-1].replace(/^./,c=>c.toUpperCase())]),mes,k=>{mes=k;guardar("gw-mes",k);renderMeses();renderLeads()});
+  segmento(segM,ms.map(boton),mes,k=>{mes=k;guardar("gw-mes",k);renderMeses();renderLeads()});
 }
 
 /* ---------------- Difusiones (mismo formato) ---------------- */
@@ -244,12 +261,53 @@ function renderDif(){
   }
 }
 
+/* ---------------- Ventas (como el reporte mensual) ---------------- */
+let vvista=leer("gw-vvista","embudo"),mesV=null;
+const mesesVen=()=>Object.keys(VEN.meses||{}).sort();
+const mesVen=()=>mesesVen().includes(mesV)?mesV:mesesVen().at(-1);
+const plata=n=>"$"+fmt(Math.round(n));
+function renderVentas(){
+  const k=mesVen(),v=VEN.meses[k],T=v.total,[y,m]=k.split("-").map(Number),M=MESES[m-1];
+  const fin=iso(new Date(y,m,0)),corte=VEN.corte&&VEN.corte<fin?VEN.corte:fin,cd=fecha(corte);
+  // Los leads se cuentan hasta el mismo día que las solicitudes, para que la conversión compare lo mismo.
+  const ix=D.dias.map((d,i)=>i).filter(i=>D.dias[i].startsWith(k)&&D.dias[i]<=corte);
+  const leadsDe=n=>{const j=D.vs.indexOf(n);return j<0?0:ix.reduce((a,i)=>a+D.n[j][i],0)};
+  const leads=D.vs.reduce((a,n)=>a+leadsDe(n),0),prom=(a,b)=>b?plata(a/b):"—",porc=(a,b)=>b?pct(a,b):"—";
+  $("vtitulo").textContent=`Ventas de ${M} ${y} · del 01/${String(m).padStart(2,"0")} al ${dm(cd)}/${y}`;
+  $("vkpis").innerHTML=[["Leads",fmt(leads)],["Solicitudes",fmt(T.solicitudes)],["Aprobadas",fmt(T.aprobadas)],["Rechazadas",fmt(T.rechazadas)],
+    ["Venta bruta",plata(T.bruta)],["Venta neta",plata(T.neta)],["Ticket promedio bruto",prom(T.bruta,T.aprobadas)],["Ticket promedio neto",prom(T.neta,T.aprobadas)]]
+    .map(([s,b])=>`<div class="kpi"><span>${s}</span><b>${b}</b></div>`).join("");
+  segmento($("vseg"),[["embudo","Embudo"],["vendedor","Por vendedor"],["zona","Por zona"],["producto","Por producto"]],vvista,x=>{vvista=x;guardar("gw-vvista",x);renderVentas()});
+  const tb=$("vtabla"),nota=$("vnota"),tr=(a,tot)=>`<tr${tot?' class="total"':""}>${celdas(a,false)}</tr>`;
+  if(vvista==="embudo"){
+    $("vtit").textContent=`Embudo · ${M} ${y}`;
+    tb.innerHTML=tabla(["Etapa","Cantidad","% de los leads","% de las solicitudes"],
+      [["Leads",fmt(leads),"100,0%",""],...[["Solicitudes","solicitudes"],["Aprobadas","aprobadas"],["Rechazadas","rechazadas"],["En proceso","en_proceso"]]
+        .map(([t,c])=>[t,fmt(T[c]),porc(T[c],leads),porc(T[c],T.solicitudes)])].map(a=>tr(a)),false);
+    nota.textContent="En proceso: solicitudes pendientes o sin calificar.";
+  }else{
+    const vend=vvista==="vendedor",g=v[vvista],nombre={vendedor:"Vendedor",zona:"Zona",producto:"Producto"}[vvista];
+    const nom=Object.keys(g);if(vend)for(const n of D.vs)if(!nom.includes(n)&&leadsDe(n))nom.push(n);
+    const cero={solicitudes:0,aprobadas:0,rechazadas:0,en_proceso:0,bruta:0,neta:0};
+    const fila=(t,c,l)=>[t,...(vend?[fmt(l),fmt(c.solicitudes),porc(c.solicitudes,l)]:[fmt(c.solicitudes)]),fmt(c.aprobadas),fmt(c.rechazadas),fmt(c.en_proceso),
+      porc(c.aprobadas,c.aprobadas+c.rechazadas),plata(c.bruta),plata(c.neta)];
+    nom.sort((a,b)=>(g[b]||cero).bruta-(g[a]||cero).bruta||(g[b]||cero).solicitudes-(g[a]||cero).solicitudes);
+    $("vtit").textContent=`Por ${vvista} · ${M} ${y}`;
+    tb.innerHTML=tabla([nombre,...(vend?["Leads asignados","Solicitudes","% leads a solicitud"]:["Solicitudes"]),"Aprobadas","Rechazadas","En proceso","% de aprobación","Venta bruta","Venta neta"],
+      nom.map(n=>tr(fila(n,g[n]||cero,leadsDe(n)))).concat(tr(fila("Total",T,leads),true)),false);
+    nota.textContent="% de aprobación: aprobadas sobre aprobadas más rechazadas, sin contar las que están en proceso."+(vend&&g.Otros?" Otros: cargadas por alguien que no es del equipo de vendedores.":"");
+  }
+  $("vfuente").textContent=`Reporte de solicitudes cargado hasta el ${dm(cd)}/${y}. Los leads se cuentan hasta ese mismo día.`;
+}
+
 /* ---------------- Pestañas ---------------- */
+const vistaActual=()=>location.hash==="#difusiones"?"difusiones":location.hash==="#ventas"&&mesesVen().length?"ventas":"leads";
 function ruta(){
-  const v=location.hash==="#difusiones"?"difusiones":"leads";
-  for(const k of["leads","difusiones"]){document.getElementById("v-"+k).hidden=k!==v;
+  const v=vistaActual();
+  for(const k of["leads","difusiones","ventas"]){document.getElementById("v-"+k).hidden=k!==v;
     const t=document.getElementById("t-"+k);if(k===v)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")}
-  document.getElementById("meses").style.display=v==="leads"?"":"none";
+  document.getElementById("meses").style.display=v==="difusiones"?"none":"";
+  if(D)renderMeses();
 }
 addEventListener("hashchange",ruta);
 /* ---------------- Datos (Supabase) ---------------- */
@@ -269,6 +327,7 @@ function preparar(p){
   DIF=p.difusiones.map(d=>({dia:d.fecha,base:d.base,linea:d.linea||"",env:Number(d.enviadas)||0,int:Number(d.con_interes)||0,sin:Number(d.sin_interes)||0,
     vend:Object.fromEntries(p.difusion_vendedor.filter(x=>x.etiqueta===d.etiqueta).map(x=>[x.vendedor,Number(x.n)||0]))}));
   EMB=(p.meta&&p.meta.embudo)||{};
+  VEN=(p.meta&&p.meta.ventas)||{};
   ultimo=D.dias.at(-1);
   primero=D.vs.map((_,v)=>{const r=REP.find(([,ps])=>ps.includes(v));return r?r[0]:-1});
   mes=leer("gw-mes",ultimo.slice(0,7));if(!D.dias.some(d=>d.startsWith(mes)))mes=ultimo.slice(0,7);
@@ -300,6 +359,7 @@ function iniciar(p){
   preparar(p);mostrar("app");renderMeses();renderLeads();
   if(DIF.length)renderDif();
   else{$("dtitulo").textContent="Difusiones";$("dkpis").innerHTML="";$("dseg").innerHTML="";$("dtit").textContent="Todavía no hay difusiones registradas.";$("dtabla").innerHTML="";$("dnota").textContent=""}
+  $("t-ventas").hidden=!mesesVen().length;if(mesesVen().length)renderVentas();
   ruta();
 }
 
