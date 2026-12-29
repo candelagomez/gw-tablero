@@ -27,6 +27,9 @@ header{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;
 .tabs a{display:flex;align-items:center;padding:0 16px;color:var(--mute);text-decoration:none;font-weight:500;border-bottom:2px solid transparent;min-height:60px}
 .tabs a[aria-current=page]{color:var(--accent);font-weight:600;border-bottom-color:var(--accent)}
 .der{margin-left:auto;display:flex;gap:12px;align-items:center}
+.subtabs{display:flex;gap:8px;margin:-4px 0 18px}
+.subtabs a{padding:6px 16px;min-height:36px;display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--mute);text-decoration:none;font-size:14px;font-weight:500}
+.subtabs a[aria-current=page]{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
 .seg{display:inline-flex;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:3px}
 .seg button{flex:none;font:inherit;font-size:13px;color:var(--mute);background:none;border:0;border-radius:999px;padding:5px 14px;min-height:34px;cursor:pointer;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--soft);color:var(--accent);font-weight:600}
@@ -93,7 +96,7 @@ td.txt{text-align:left;color:var(--mute);font-family:inherit;white-space:normal;
 @media(max-width:980px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis.cuatro{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dos{grid-template-columns:minmax(0,1fr)}
   .emb{grid-template-columns:88px minmax(0,1fr) 52px 48px;gap:8px;font-size:12px}}
-@media(max-width:600px){.bar{gap:4px 16px;padding:10px 16px 0}.der{margin-left:0;width:100%;justify-content:space-between}.tabs{order:3;width:100%}.tabs{gap:0;justify-content:space-between}.tabs a{flex:none;min-height:44px;padding:0 6px;font-size:14px}main{padding:18px 16px 48px}}
+@media(max-width:600px){.bar{gap:4px 16px;padding:10px 16px 0}.der{margin-left:0;width:100%;justify-content:space-between}.tabs{order:3;width:100%}.tabs{gap:0;justify-content:space-between;flex-wrap:wrap}.tabs a{flex:none;min-height:44px;padding:0 6px;font-size:14px}main{padding:18px 16px 48px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
@@ -102,7 +105,7 @@ td.txt{text-align:left;color:var(--mute);font-family:inherit;white-space:normal;
 <header id="cab" hidden>
  <div class="bar">
   <div class="marca">Seguimiento comercial<small>Actualizado al <span id="upd"></span></small></div>
-  <nav class="tabs" aria-label="Secciones"><a href="#leads" id="t-leads">Leads</a><a href="#difusiones" id="t-difusiones">Difusiones</a><a href="#ventas" id="t-ventas" hidden>Ventas</a><a href="#organico" id="t-organico" hidden>Orgánico</a></nav>
+  <nav class="tabs" aria-label="Secciones"><a href="#leads" id="t-leads">Leads</a><a href="#difusiones" id="t-difusiones">Difusiones</a><a href="#ventas" id="t-ventas" hidden>Ventas</a><a href="#meta" id="t-meta" hidden>Meta</a><a href="#tiktok" id="t-tiktok" hidden>TikTok</a></nav>
   <div class="der"><div class="seg" role="group" aria-label="Mes" id="meses"></div><button class="salir" id="salir" type="button">Salir</button></div>
  </div>
 </header>
@@ -119,6 +122,7 @@ td.txt{text-align:left;color:var(--mute);font-family:inherit;white-space:normal;
 </div>
 <p class="estado" id="estado">Cargando…</p>
 <main id="app" hidden>
+ <nav class="subtabs" aria-label="Origen" id="subtabs" hidden></nav>
  <section class="vista" id="v-leads">
   <h1 id="titulo"></h1>
   <p class="sub">Leads asignados en los repartos del mes (nuevos, alertas reasignadas y clientes a su vendedor). Las alertas que se mantienen con su dueño no suman.</p>
@@ -167,11 +171,36 @@ td.txt{text-align:left;color:var(--mute);font-family:inherit;white-space:normal;
   </div>
   <p class="fuente" id="ofuente"></p>
  </section>
+
+ <section class="vista" id="v-tiktok" hidden>
+  <h1 id="ttitulo"></h1>
+  <p class="sub" id="tsub"></p>
+  <div class="kpis" id="tkpis"></div>
+  <div class="card">
+   <div class="cab"><h2 id="ttit"></h2><div class="seg" role="group" aria-label="Detalle" id="tseg"></div></div>
+   <div class="scroll"><table id="ttabla"></table></div>
+   <p class="nota" id="tnota"></p>
+  </div>
+  <p class="fuente" id="tfuente"></p>
+ </section>
+
+ <section class="vista" id="v-ttorg" hidden>
+  <h1 id="ntitulo"></h1>
+  <p class="sub">Videos publicados en la cuenta de TikTok. Todavía sin vistas ni likes: falta un permiso de TikTok.</p>
+  <div class="kpis cuatro" id="nkpis"></div>
+  <div class="card">
+   <div class="cab"><h2 id="ntit"></h2><div class="seg" role="group" aria-label="Detalle" id="nseg"></div></div>
+   <input class="busca" id="nbusca" type="search" placeholder="Buscar video…" aria-label="Buscar video">
+   <div class="scroll"><table id="ntabla"></table></div>
+   <p class="nota" id="nnota"></p>
+  </div>
+  <p class="fuente" id="nfuente"></p>
+ </section>
 </main>
 
 <script>
 {
-let D,REP,DIF,EMB={},VEN={},ORG=[],ORGV=null,ultimo,primero,mes;
+let D,REP,DIF,EMB={},VEN={},ORG=[],ORGV=null,TT={},ultimo,primero,mes;
 const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const DOW=["dom","lun","mar","mié","jue","vie","sáb"];
 const fmt=(n,d=0)=>n.toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -259,6 +288,8 @@ function renderMeses(){
   const boton=k=>[k,MESES[+k.slice(5)-1].replace(/^./,c=>c.toUpperCase())];
   if(vistaActual()==="ventas"){
     segmento(segM,mesesVen().map(k=>[k,nomMes(k).slice(0,3)]),mesVen(),k=>{mesV=k;renderMeses();renderVentas()});return}
+  if(vistaActual()==="ttorg"){
+    segmento(segM,mesesN().map(k=>[k,nomMes(k).slice(0,3)]),mesNAct(),k=>{mesN=k;renderMeses();renderTTOrg()});return}
   if(vistaActual()==="organico"){
     segmento(segM,mesesOrg().map(k=>[k,nomMes(k).slice(0,3)]),mesOrg(),k=>{mesO=k;renderMeses();renderOrg()});return}
   const ms=[...new Set(D.dias.map(d=>d.slice(0,7)))];
@@ -438,7 +469,7 @@ function renderOrg(){
   // Mes en curso: se compara con los mismos días del mes anterior.
   const kp=iso(new Date(y,m-2,1)).slice(0,7),A=mesesOrg().includes(kp)?sumaOrg(ORG.filter(p=>p.fecha.startsWith(kp)&&(!parcial||p.fecha.slice(8)<=corte.slice(8)))):null;
   const antes=c=>{if(!A)return"";const v=A[c]?T[c]/A[c]-1:null;return`<small>${nomMes(kp)}: ${fmt(A[c])}${v===null?"":` · ${v>=0?"+":"−"}${fmt(Math.abs(v)*100)}%`}</small>`};
-  $("otitulo").textContent=`Orgánico de ${M} ${y} · del 01/${String(m).padStart(2,"0")} al ${dm(fecha(corte))}/${y}`;
+  $("otitulo").textContent=`Meta, orgánico de ${M} ${y} · del 01/${String(m).padStart(2,"0")} al ${dm(fecha(corte))}/${y}`;
   $("okpis").innerHTML=[["Publicaciones en Instagram","nig"],["Alcance Instagram (suma por post)","alcance"],["Interacciones Instagram","ig"],["Interacciones Facebook","fb"]]
     .map(([t,c])=>`<div class="kpi"><span>${t}</span><b>${fmt(T[c])}</b>${c==="fb"?`<small>Sin pauta: ${fmt(T.fb-T.fbp)}</small>`:""}${antes(c)}</div>`).join("");
   segmento($("oseg"),[["posts","Publicaciones"],["dia","Por día"],["semana","Por semana"],["evolucion","Evolución"]],ovista,x=>{ovista=x;guardar("gw-ovista",x);renderOrg()});
@@ -477,13 +508,101 @@ function renderOrg(){
 }
 document.getElementById("obusca").addEventListener("input",()=>renderOrg());
 
-/* ---------------- Pestañas ---------------- */
-const vistaActual=()=>location.hash==="#difusiones"?"difusiones":location.hash==="#ventas"&&mesesVen().length?"ventas":location.hash==="#organico"&&ORG.length?"organico":"leads";
+/* ---------------- TikTok (una campaña, desde que arrancó) ---------------- */
+let tvista=leer("gw-tvista","dia");
+function renderTT(){
+  const T=TT.total,ds=TT.dias,B=TT.base||{},ley=new Date(TT.leido),nom=TT.campania.split("|").map(x=>x.trim()),corto=nom[2]||TT.campania;
+  const f0=fecha(ds[0].fecha),f1=fecha(ds.at(-1).fecha),costo=t=>t.contactos?plata(t.gasto/t.contactos):"—";
+  $("ttitulo").textContent=`TikTok, pauta · ${corto} · del ${dm(f0)} al ${dm(f1)}/${f1.getFullYear()}`;
+  $("tsub").innerHTML=`<span class="pill${TT.activa?"":" mal"}">${TT.activa?"Activa":"Frenada"}</span> ${esc(TT.campania)} · presupuesto ${plata(TT.presupuesto)} por día`;
+  $("tkpis").innerHTML=[["Gasto",plata(T.gasto)],["Impresiones",fmt(T.impresiones)],["Clics",fmt(T.clics)],["Contactos del formulario",fmt(T.contactos)],["Costo por contacto",costo(T)],
+    ["Solicitudes",num(B.solicitudes),`de ${num(B.cargados)} contactos cargados`]].map(([t,b,x])=>`<div class="kpi"><span>${t}</span><b>${b}</b>${x?`<small>${x}</small>`:""}</div>`).join("");
+  const VS=[["dia","Por día"],["edad","Por edad"],["genero","Por género"],["zona","Por zona"],["video","Video"]];
+  if(!VS.some(x=>x[0]===tvista))tvista="dia";
+  segmento($("tseg"),VS,tvista,k=>{tvista=k;guardar("gw-tvista",k);renderTT()});
+  const tb=$("ttabla"),nota=$("tnota"),fila=(et,cs,tot)=>`<tr${tot?' class="total"':""}><td>${esc(et)}</td>${cs.map(c=>`<td>${c}</td>`).join("")}</tr>`;
+  const base=t=>[plata(t.gasto),fmt(t.impresiones),fmt(t.clics),porc(div(t.clics,t.impresiones),2),fmt(t.contactos),costo(t)],ENC=["Gasto","Impresiones","Clics","% clics","Contactos","Costo por contacto"];
+  const rev=ds.slice().reverse();
+  if(tvista==="dia"){
+    $("ttit").textContent="Por día (lo más reciente arriba)";
+    const c=t=>[...base(t),fmt(t.alcance),fmt(t.seguidores)];
+    tb.innerHTML=tabla(["Día",...ENC,"Alcance","Seguidores"],rev.map(d=>fila(dia(d.fecha),c(d))).concat(fila("Total",c(T),true)),false);
+    nota.textContent="El alcance total cuenta una vez a cada persona, por eso no es la suma de los días.";
+  }else if(tvista==="video"){
+    $("ttit").textContent="Cuánto miran el video";
+    const K=["v2s","v6s","v25","v50","v75","v100"],c=t=>[fmt(t.video),...K.map(k=>`${fmt(t[k])} (${porc(div(t[k],t.video))})`)];
+    tb.innerHTML=tabla(["Día","Reproducciones","2 segundos","6 segundos","25%","50%","75%","Completo"],rev.map(d=>fila(dia(d.fecha),c(d))).concat(fila("Total",c(T),true)),false);
+    nota.textContent="Entre paréntesis, el porcentaje de las reproducciones que llegó hasta ahí.";
+  }else{
+    const NOM={AGE_13_17:"13 a 17",AGE_18_24:"18 a 24",AGE_25_34:"25 a 34",AGE_35_44:"35 a 44",AGE_45_54:"45 a 54",AGE_55_100:"55 o más",FEMALE:"Mujeres",MALE:"Hombres",NONE:"Sin dato",3433955:"CABA",3435907:"Provincia de Buenos Aires"};
+    const ET={edad:"Edad",genero:"Género",zona:"Zona"}[tvista],g=TT[tvista].slice().sort((a,b)=>tvista==="edad"?(a.clave<b.clave?-1:1):b.gasto-a.gasto);
+    const S={};for(const k of["gasto","impresiones","clics","contactos"])S[k]=g.reduce((a,x)=>a+x[k],0);
+    $("ttit").textContent=`Por ${ET.toLowerCase()}`;
+    tb.innerHTML=tabla([ET,...ENC],g.map(x=>fila(NOM[x.clave]||x.clave,base(x))).concat(fila("Total",base(S),true)),false);
+    nota.textContent=S.contactos<T.contactos?`TikTok demora unas horas en repartir los números por ${ET.toLowerCase()}: acá están ${fmt(S.contactos)} de los ${fmt(T.contactos)} contactos.`:"";
+  }
+  $("tfuente").textContent=`Datos de TikTok Ads al ${dmh(ley)}, en pesos. Solicitudes: las que hicieron después de dejar sus datos los contactos ya cargados en la base desde el Excel de TikTok.`;
+}
+
+/* ---------------- TikTok orgánico (videos publicados; sin vistas ni likes hasta tener el permiso) ---------------- */
+let nvista=leer("gw-nvista","videos"),mesN=null;
+const vids=()=>TT.videos||[];
+const mesesN=()=>[...new Set(vids().map(v=>v.fecha.slice(0,7)))].sort();
+const mesNAct=()=>mesesN().includes(mesN)?mesN:mesesN().at(-1);
+function renderTTOrg(){
+  const k=mesNAct(),[y,m]=k.split("-").map(Number),M=MESES[m-1],vs=vids().filter(v=>v.fecha.startsWith(k)),ley=new Date(TT.leido);
+  const finMes=iso(new Date(y,m,0)),corte=iso(ley)<finMes?iso(ley):finMes,parcial=corte<finMes,dias=a=>new Set(a.map(v=>v.fecha)).size;
+  const kp=iso(new Date(y,m-2,1)).slice(0,7),ant=vids().filter(v=>v.fecha.startsWith(kp)&&(!parcial||v.fecha.slice(8)<=corte.slice(8)));
+  const dur=a=>{const c=a.filter(v=>v.seg);return c.length?fmt(c.reduce((s,v)=>s+v.seg,0)/c.length)+" s":"—"},sem=(a,n)=>fmt(a.length/n*7,1),nd=+corte.slice(8);
+  const na=parcial?Math.min(nd,new Date(y,m-1,0).getDate()):new Date(y,m-1,0).getDate(),an=x=>ant.length?`<small>${nomMes(kp)}: ${x}</small>`:"";
+  $("ntitulo").textContent=`TikTok, orgánico de ${M} ${y} · del 01/${String(m).padStart(2,"0")} al ${dm(fecha(corte))}/${y}`;
+  $("nkpis").innerHTML=[["Videos publicados",fmt(vs.length),fmt(ant.length)],["Días con publicación",fmt(dias(vs)),fmt(dias(ant))],["Videos por semana",sem(vs,nd),sem(ant,na)],["Duración promedio",dur(vs),dur(ant)]]
+    .map(([t,b,x])=>`<div class="kpi"><span>${t}</span><b>${b}</b>${an(x)}</div>`).join("");
+  const VS=[["videos","Videos"],["semana","Por semana"],["evolucion","Evolución"]];if(!VS.some(x=>x[0]===nvista))nvista="videos";
+  segmento($("nseg"),VS,nvista,x=>{nvista=x;guardar("gw-nvista",x);renderTTOrg()});
+  $("nbusca").hidden=nvista!=="videos";
+  const tb=$("ntabla"),nota=$("nnota"),fila=(et,a,cl="")=>`<tr${cl}><td>${esc(et)}</td><td>${fmt(a.length)}</td><td>${fmt(dias(a))}</td><td>${dur(a)}</td></tr>`,ENC=["Videos","Días con publicación","Duración promedio"];
+  if(nvista==="semana"){
+    $("ntit").textContent=`Por semana · ${M} ${y}`;
+    const g={};for(const v of vs)(g[lunesDe(v.fecha)]??=[]).push(v);
+    tb.innerHTML=tabla(["Semana",...ENC],Object.keys(g).sort().map(l=>{const b=fecha(l);b.setDate(b.getDate()+6);const f=iso(b);
+      return fila(`${dm(fecha(l<k+"-01"?k+"-01":l))} al ${dm(fecha(f>corte?corte:f))}`,g[l])}).concat(fila("Total",vs,' class="total"')),false);
+    nota.textContent="Semanas de lunes a domingo recortadas al mes. Las semanas sin videos no aparecen.";
+  }else if(nvista==="evolucion"){
+    const ms=mesesN();$("ntit").textContent=`Evolución mensual · ${nomMes(ms[0])} a ${nomMes(ms.at(-1))}`;
+    tb.innerHTML=tabla(["Mes",...ENC],ms.slice().reverse().map(x=>fila(`${nomMes(x)} ${x.slice(0,4)}${iso(ley).startsWith(x)?" (parcial)":""}`,vids().filter(v=>v.fecha.startsWith(x)))),false);
+    nota.textContent="Lo más reciente arriba. Solo cuenta los videos que siguen publicados.";
+  }else{
+    const q=$("nbusca").value.trim().toLowerCase(),L=vs.filter(v=>!q||v.titulo.toLowerCase().includes(q)).reverse();
+    $("ntit").textContent=`Videos · ${M} ${y}`;
+    tb.innerHTML=tabla(["Fecha","Video","Duración"],L.map(v=>`<tr><td>${dia(v.fecha)}</td><td class="txt">${esc(v.titulo||"(sin texto)")}</td><td>${v.seg?v.seg+" s":"—"}</td></tr>`),false).replace('<th class="">Video','<th style="text-align:left">Video');
+    nota.textContent=`${fmt(L.length)} videos, el más nuevo arriba.`;
+  }
+  $("nfuente").textContent=`Datos de TikTok al ${dmh(ley)}.${ant.length&&parcial?` La comparación toma ${MESES[+kp.slice(5)-1]} hasta el día ${nd}.`:""}`;
+}
+document.getElementById("nbusca").addEventListener("input",()=>renderTTOrg());
+
+/* ---------------- Pestañas ----------------
+   Meta y TikTok son orígenes con subpestañas. Falta Meta · Pauta: se agrega a SUB cuando Candela lo pida. */
+const hayTT=()=>!!(TT.dias&&TT.dias.length);
+const SUB={meta:[["organico","Orgánico","#meta-organico",()=>ORG.length]],
+  tiktok:[["ttorg","Orgánico","#tiktok-organico",()=>vids().length],["tiktok","Pauta","#tiktok-pauta",hayTT]]};
+const subs=g=>SUB[g].filter(x=>x[3]());
+function vistaActual(){
+  const h=location.hash;
+  if(h==="#difusiones")return"difusiones";
+  if(h==="#ventas"&&mesesVen().length)return"ventas";
+  const g=h==="#organico"?"meta":h.slice(1).split("-")[0];   // #organico: dirección vieja
+  if(SUB[g]&&subs(g).length)return(subs(g).find(x=>x[2]===h)||subs(g)[0])[0];
+  return"leads";
+}
 function ruta(){
-  const v=vistaActual();
-  for(const k of["leads","difusiones","ventas","organico"]){document.getElementById("v-"+k).hidden=k!==v;
-    const t=document.getElementById("t-"+k);if(k===v)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")}
-  document.getElementById("meses").hidden=v==="difusiones";
+  const v=vistaActual(),g=Object.keys(SUB).find(g=>SUB[g].some(x=>x[0]===v));
+  for(const k of["leads","difusiones","ventas","organico","ttorg","tiktok"])$("v-"+k).hidden=k!==v;
+  for(const k of["leads","difusiones","ventas","meta","tiktok"]){const t=$("t-"+k);if(k===(g||v))t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")}
+  $("subtabs").hidden=!g;
+  $("subtabs").innerHTML=g?subs(g).map(([k,t,h])=>`<a href="${h}"${k===v?' aria-current="page"':""}>${t}</a>`).join(""):"";
+  segM.hidden=v==="difusiones"||v==="tiktok";
   if(D)renderMeses();
 }
 addEventListener("hashchange",ruta);
@@ -506,6 +625,7 @@ function preparar(p){
   EMB=(p.meta&&p.meta.embudo)||{};
   VEN=(p.meta&&p.meta.ventas)||{};
   const o=(p.meta&&p.meta.organico)||{};ORG=o.posts||[];ORGV=o.visto?new Date(o.visto):null;
+  TT=(p.meta&&p.meta.tiktok)||{};
   ultimo=D.dias.at(-1);
   primero=D.vs.map((_,v)=>{const r=REP.find(([,ps])=>ps.includes(v));return r?r[0]:-1});
   mes=leer("gw-mes",ultimo.slice(0,7));if(!D.dias.some(d=>d.startsWith(mes)))mes=ultimo.slice(0,7);
@@ -537,7 +657,7 @@ function iniciar(p){
   preparar(p);mostrar("app");renderMeses();renderLeads();
   if(DIF.length)renderDif();
   else{$("dtitulo").textContent="Difusiones";$("dkpis").innerHTML="";$("dseg").innerHTML="";$("dtit").textContent="Todavía no hay difusiones registradas.";$("dtabla").innerHTML="";$("dnota").textContent=""}
-  $("t-ventas").hidden=!mesesVen().length;if(mesesVen().length)renderVentas();$("t-organico").hidden=!ORG.length;if(ORG.length)renderOrg();
+  $("t-ventas").hidden=!mesesVen().length;if(mesesVen().length)renderVentas();$("t-meta").hidden=!ORG.length;if(ORG.length)renderOrg();$("t-tiktok").hidden=!subs("tiktok").length;if(hayTT())renderTT();if(vids().length)renderTTOrg();
   ruta();
 }
 
