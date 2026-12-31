@@ -159,6 +159,18 @@ td.txt{text-align:left;color:var(--mute);font-family:inherit;white-space:normal;
   <p class="fuente" id="vfuente"></p>
  </section>
 
+ <section class="vista" id="v-rechazos" hidden>
+  <h1 id="rtitulo"></h1>
+  <p class="sub">Solicitudes de leads rechazadas, por fecha de solicitud y con el motivo que cargó el sistema.</p>
+  <div class="kpis cuatro" id="rkpis"></div>
+  <div class="card">
+   <div class="cab"><h2 id="rtit"></h2><div class="seg" role="group" aria-label="Detalle" id="rseg"></div></div>
+   <div class="scroll"><table id="rtabla"></table></div>
+   <p class="nota" id="rnota"></p>
+  </div>
+  <p class="fuente" id="rfuente"></p>
+ </section>
+
  <section class="vista" id="v-organico" hidden>
   <h1 id="otitulo"></h1>
   <p class="sub">Publicaciones de Facebook e Instagram del mes y lo que juntó cada una desde que salió.</p>
@@ -288,6 +300,8 @@ function renderMeses(){
   const boton=k=>[k,MESES[+k.slice(5)-1].replace(/^./,c=>c.toUpperCase())];
   if(vistaActual()==="ventas"){
     segmento(segM,mesesVen().map(k=>[k,nomMes(k).slice(0,3)]),mesVen(),k=>{mesV=k;renderMeses();renderVentas()});return}
+  if(vistaActual()==="rechazos"){
+    segmento(segM,mesesRec().map(k=>[k,nomMes(k).slice(0,3)]),mesRec(),k=>{mesR=k;renderMeses();renderRechazos()});return}
   if(vistaActual()==="ttorg"){
     segmento(segM,mesesN().map(k=>[k,nomMes(k).slice(0,3)]),mesNAct(),k=>{mesN=k;renderMeses();renderTTOrg()});return}
   if(vistaActual()==="organico"){
@@ -582,23 +596,64 @@ function renderTTOrg(){
 }
 document.getElementById("nbusca").addEventListener("input",()=>renderTTOrg());
 
+/* ---------------- Motivos de rechazo (Ventas) ---------------- */
+const GR=["Comercio flojo","Ubicación","Lo canceló el cliente","No se pudo verificar","Otros"];
+const GRD={"Comercio flojo":"no califica, sin proyección o precario","Ubicación":"zona de riesgo o fuera de zona"};
+let rvista=leer("gw-rvista","motivo"),mesR=null;
+const REC=()=>VEN.rechazos||{};
+const mesesRec=()=>Object.keys(REC()).sort();
+const mesRec=()=>mesesRec().includes(mesR)?mesR:mesesRec().at(-1);
+function renderRechazos(){
+  const ms=mesesRec(),k=mesRec(),kp=ms[ms.indexOf(k)-1],[y,m]=k.split("-").map(Number),M=MESES[m-1];
+  const cta=(x,f=()=>true)=>x?REC()[x].filas.reduce((a,q)=>a+(f(q)?q[3]:0),0):0,T=cta(k),TP=cta(kp),G=g=>q=>q[0]===g,p0=(a,b)=>b?Math.round(100*a/b)+"%":"0%";
+  const parcial=x=>+REC()[x].hasta.slice(8)<new Date(+x.slice(0,4),+x.slice(5),0).getDate(),enc=x=>nomMes(x)+(parcial(x)?` (1 al ${+REC()[x].hasta.slice(8)})`:"");
+  const cel=(n,t)=>`${fmt(n)}${n?` <small style="color:var(--mute)">(${p0(n,t)})</small>`:""}`,sel=x=>x===k?' class="sel"':"",dif=(a,b)=>a===b?"0":(a>b?"+":"−")+fmt(Math.abs(a-b));
+  $("rtitulo").textContent=`Motivos de rechazo de ${M} ${y} · del 01/${k.slice(5)} al ${dm(fecha(REC()[k].hasta))}/${y}`;
+  $("rkpis").innerHTML=[["Rechazos con motivo",null],["Comercio flojo",GR[0]],["Ubicación",GR[1]],["Lo canceló el cliente",GR[2]]].map(([t,g])=>{
+    const n=g?cta(k,G(g)):T,a=g?cta(kp,G(g)):TP;return`<div class="kpi"><span>${t}</span><b>${fmt(n)}${g?` · ${p0(n,T)}`:""}</b>${kp?`<small>${enc(kp)}: ${fmt(a)}${g?` · ${p0(a,TP)}`:""}</small>`:""}</div>`}).join("");
+  const VS=[["motivo","Por motivo"],["zona","Por zona"],["detalle","Detalle"]];if(!VS.some(x=>x[0]===rvista))rvista="motivo";
+  segmento($("rseg"),VS,rvista,x=>{rvista=x;guardar("gw-rvista",x);renderRechazos()});
+  const cab=t=>`<thead><tr><th>${t}</th>${ms.map(x=>`<th${sel(x)}>${enc(x)}</th>`).join("")}${kp?`<th>${nomMes(kp).slice(0,3)} → ${nomMes(k).slice(0,3)}</th>`:""}</tr></thead>`;
+  const fila=(t,f,cl="")=>`<tr${cl}><td>${t}</td>${ms.map(x=>`<td${sel(x)}>${cl?fmt(cta(x)):cel(cta(x,f),cta(x))}</td>`).join("")}${kp?`<td>${dif(cta(k,f),cta(kp,f))}</td>`:""}</tr>`;
+  const tot=fila("Total",()=>true,' class="total"'),nota=$("rnota");
+  if(rvista==="zona"){
+    const zs=[...new Set(REC()[k].filas.map(q=>q[2]))].sort((a,b)=>(a==="Sin zona")-(b==="Sin zona")||a.localeCompare(b)),z=n=>q=>q[2]===n;
+    $("rtit").textContent=`Por zona · ${M} ${y}`;
+    $("rtabla").innerHTML=`<thead><tr><th>Motivo</th>${zs.map(n=>`<th>${esc(n)}</th>`).join("")}<th class="tot">Total</th></tr></thead><tbody>`+
+      GR.map(g=>`<tr><td>${g}</td>${zs.map(n=>`<td>${cel(cta(k,q=>G(g)(q)&&z(n)(q)),cta(k,z(n)))}</td>`).join("")}<td class="tot">${cel(cta(k,G(g)),T)}</td></tr>`).join("")+
+      `<tr class="total"><td>Total</td>${zs.map(n=>`<td>${fmt(cta(k,z(n)))}</td>`).join("")}<td>${fmt(T)}</td></tr></tbody>`;
+    nota.textContent="El porcentaje es sobre los rechazos de cada zona.";
+  }else if(rvista==="detalle"){
+    $("rtit").textContent="Motivos tal como los carga el sistema";
+    const mo=[...new Map(ms.flatMap(x=>REC()[x].filas.map(q=>[q[1],q[0]]))).entries()].sort((a,b)=>GR.indexOf(a[1])-GR.indexOf(b[1])||cta(k,q=>q[1]===b[0])-cta(k,q=>q[1]===a[0]));
+    $("rtabla").innerHTML=cab("Motivo")+"<tbody>"+mo.map(([t,g])=>fila(`${esc(t.charAt(0)+t.slice(1).toLowerCase())}<small style="display:block;color:var(--mute)">${g}</small>`,q=>q[1]===t)).join("")+tot+"</tbody>";
+    nota.textContent="Debajo de cada motivo, el grupo en el que se cuenta. El porcentaje es sobre los rechazos del mes.";
+  }else{
+    $("rtit").textContent="Por motivo, mes a mes";
+    $("rtabla").innerHTML=cab("Motivo")+"<tbody>"+GR.map(g=>fila(g+(GRD[g]?`<small style="display:block;color:var(--mute)">${GRD[g]}</small>`:""),G(g))).join("")+tot+"</tbody>";
+    nota.textContent="El porcentaje es sobre los rechazos del mes."+(ms.some(parcial)?" Los meses con fechas entre paréntesis están incompletos.":"");
+  }
+  const sm=REC()[k].sin_motivo;
+  $("rfuente").textContent=`Reporte de solicitudes rechazadas, con pedidos hasta el ${dm(fecha(REC()[k].hasta))}/${y}.${sm?` Hay ${fmt(sm)} ${sm===1?"rechazo más":"rechazos más"} de leads en la base que todavía no ${sm===1?"tiene":"tienen"} motivo.`:""}`;
+}
+
 /* ---------------- Pestañas ----------------
    Meta y TikTok son orígenes con subpestañas. Falta Meta · Pauta: se agrega a SUB cuando Candela lo pida. */
 const hayTT=()=>!!(TT.dias&&TT.dias.length);
-const SUB={meta:[["organico","Orgánico","#meta-organico",()=>ORG.length]],
+const SUB={ventas:[["ventas","Resumen","#ventas",()=>mesesVen().length],["rechazos","Motivos de rechazo","#ventas-rechazos",()=>mesesRec().length]],
+  meta:[["organico","Orgánico","#meta-organico",()=>ORG.length]],
   tiktok:[["ttorg","Orgánico","#tiktok-organico",()=>vids().length],["tiktok","Pauta","#tiktok-pauta",hayTT]]};
 const subs=g=>SUB[g].filter(x=>x[3]());
 function vistaActual(){
   const h=location.hash;
   if(h==="#difusiones")return"difusiones";
-  if(h==="#ventas"&&mesesVen().length)return"ventas";
   const g=h==="#organico"?"meta":h.slice(1).split("-")[0];   // #organico: dirección vieja
   if(SUB[g]&&subs(g).length)return(subs(g).find(x=>x[2]===h)||subs(g)[0])[0];
   return"leads";
 }
 function ruta(){
   const v=vistaActual(),g=Object.keys(SUB).find(g=>SUB[g].some(x=>x[0]===v));
-  for(const k of["leads","difusiones","ventas","organico","ttorg","tiktok"])$("v-"+k).hidden=k!==v;
+  for(const k of["leads","difusiones","ventas","rechazos","organico","ttorg","tiktok"])$("v-"+k).hidden=k!==v;
   for(const k of["leads","difusiones","ventas","meta","tiktok"]){const t=$("t-"+k);if(k===(g||v))t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")}
   $("subtabs").hidden=!g;
   $("subtabs").innerHTML=g?subs(g).map(([k,t,h])=>`<a href="${h}"${k===v?' aria-current="page"':""}>${t}</a>`).join(""):"";
@@ -657,7 +712,7 @@ function iniciar(p){
   preparar(p);mostrar("app");renderMeses();renderLeads();
   if(DIF.length)renderDif();
   else{$("dtitulo").textContent="Difusiones";$("dkpis").innerHTML="";$("dseg").innerHTML="";$("dtit").textContent="Todavía no hay difusiones registradas.";$("dtabla").innerHTML="";$("dnota").textContent=""}
-  $("t-ventas").hidden=!mesesVen().length;if(mesesVen().length)renderVentas();$("t-meta").hidden=!ORG.length;if(ORG.length)renderOrg();$("t-tiktok").hidden=!subs("tiktok").length;if(hayTT())renderTT();if(vids().length)renderTTOrg();
+  $("t-ventas").hidden=!mesesVen().length;if(mesesVen().length)renderVentas();if(mesesRec().length)renderRechazos();$("t-meta").hidden=!ORG.length;if(ORG.length)renderOrg();$("t-tiktok").hidden=!subs("tiktok").length;if(hayTT())renderTT();if(vids().length)renderTTOrg();
   ruta();
 }
 
